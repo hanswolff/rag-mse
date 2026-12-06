@@ -72,14 +72,14 @@ export default async function NewsPage({
             {newsItems.map((newsItem) => (
               <article
                 key={newsItem.id}
-                className="card-compact overflow-hidden hover:shadow-md transition-shadow"
+                className="card-compact p-0 overflow-hidden hover:shadow-md transition-shadow"
               >
                 <Link href={`/news/${newsItem.id}`} className="block">
                   <div className="p-4 sm:p-6">
                     <h2 className="text-base sm:text-xl font-semibold text-gray-900 hover:text-brand-red-600 transition-colors">
                       {newsItem.title}
                     </h2>
-                    <p className="text-base sm:text-base text-gray-500 mt-1">{formatDate(newsItem.newsDate.toISOString())}</p>
+                    <p className="text-base text-gray-500 mt-1">{formatDate(newsItem.newsDate.toISOString())}</p>
                     <p className="text-gray-600 mt-3 line-clamp-3 text-base sm:text-base whitespace-pre-wrap">
                       {newsItem.content}
                     </p>

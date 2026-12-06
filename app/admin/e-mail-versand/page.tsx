@@ -184,11 +184,11 @@ export default function AdminOutgoingEmailsPage() {
             <button
               type="button"
               onClick={() => setViewingEmail(item)}
-              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+              className="btn-icon"
               title="Inhalt anzeigen"
               aria-label="E-Mail-Inhalt anzeigen"
             >
-              <EyeIcon className="h-5 w-5" />
+              <EyeIcon className="h-4 w-4" />
             </button>
           </td>
           <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{formatDateTime(item.createdAt)}</td>
@@ -206,23 +206,23 @@ export default function AdminOutgoingEmailsPage() {
           </td>
           <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{item.attemptCount}</td>
           <td className="px-4 py-3 text-sm text-gray-700">
-            {item.lastError ? item.lastError : "-"}
+            {item.lastError ? item.lastError : "–"}
           </td>
           <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">
-            {item.lastAttemptAt ? formatDateTime(item.lastAttemptAt) : "-"}
+            {item.lastAttemptAt ? formatDateTime(item.lastAttemptAt) : "–"}
           </td>
           <td className="px-4 py-3 text-base text-gray-900 whitespace-nowrap">
             {canManage && canRetry ? (
               <button
                 type="button"
                 onClick={() => handleRetry(item.id)}
-                className="btn-primary px-3 py-2 text-sm"
+                className="btn-primary btn-compact"
                 disabled={retryingEmailId === item.id}
               >
                 {retryingEmailId === item.id ? "Wird eingeplant…" : "Erneut senden"}
               </button>
             ) : (
-              <span className="text-gray-500">-</span>
+              <span className="text-gray-500">–</span>
             )}
           </td>
         </tr>
@@ -251,11 +251,9 @@ export default function AdminOutgoingEmailsPage() {
             <button
               type="button"
               onClick={() => setViewingEmail(item)}
-              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
-              title="Inhalt anzeigen"
-              aria-label="E-Mail-Inhalt anzeigen"
+              className="btn-outline btn-compact shrink-0"
             >
-              <EyeIcon className="h-5 w-5" />
+              Ansehen
             </button>
           </div>
           <p className="text-base text-gray-700">
@@ -278,17 +276,17 @@ export default function AdminOutgoingEmailsPage() {
             <span className="font-semibold text-gray-900">Versuche:</span> {item.attemptCount}
           </p>
           <p className="text-base text-gray-700 break-words">
-            <span className="font-semibold text-gray-900">Letzter Fehler:</span> {item.lastError ? item.lastError : "-"}
+            <span className="font-semibold text-gray-900">Letzter Fehler:</span> {item.lastError ? item.lastError : "–"}
           </p>
           <p className="text-base text-gray-700">
             <span className="font-semibold text-gray-900">Letzter Versuch:</span>{" "}
-            {item.lastAttemptAt ? formatDateTime(item.lastAttemptAt) : "-"}
+            {item.lastAttemptAt ? formatDateTime(item.lastAttemptAt) : "–"}
           </p>
           {canManage && canRetry && (
             <button
               type="button"
               onClick={() => handleRetry(item.id)}
-              className="btn-primary px-3 py-2 text-sm w-full"
+              className="btn-primary btn-compact w-full"
               disabled={retryingEmailId === item.id}
             >
               {retryingEmailId === item.id ? "Wird eingeplant…" : "Erneut senden"}
@@ -302,7 +300,7 @@ export default function AdminOutgoingEmailsPage() {
   return (
     <AdminListShell
       title="E-Mail-Versand"
-      subtitle="Postausgang der letzten 30 Tage"
+      subtitle="Postausgang der letzten 30 Tage."
       listTitle="Versandverlauf"
       error={error}
       successMessage={actionMessage}
@@ -357,6 +355,7 @@ export default function AdminOutgoingEmailsPage() {
                 <button
                   type="button"
                   onClick={() => setEmailContentTab("text")}
+                  aria-pressed={emailContentTab === "text"}
                   className={`px-3 py-1.5 text-sm font-medium rounded-t transition-colors ${
                     emailContentTab === "text"
                       ? "bg-brand-red-600 text-white"
@@ -368,6 +367,7 @@ export default function AdminOutgoingEmailsPage() {
                 <button
                   type="button"
                   onClick={() => setEmailContentTab("html")}
+                  aria-pressed={emailContentTab === "html"}
                   className={`px-3 py-1.5 text-sm font-medium rounded-t transition-colors ${
                     emailContentTab === "html"
                       ? "bg-brand-red-600 text-white"

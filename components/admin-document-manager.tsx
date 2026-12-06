@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BackLink } from "@/components/back-link";
+import { AdminPageHeader } from "@/components/admin-page-header";
+import { Modal } from "@/components/modal";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { DocumentViewer } from "@/components/document-viewer";
 import { PencilIcon, TrashIcon } from "@/components/icons";
@@ -33,6 +34,7 @@ export function AdminDocumentManager({ area, title, listTitle, description, back
   const confirm = useConfirmDialog();
   const [actionError, setActionError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
   const scopedQueryParams = useMemo(() => ({ area }), [area]);
 
   const documentsList = useDocumentsList({
@@ -68,6 +70,7 @@ export function AdminDocumentManager({ area, title, listTitle, description, back
     setActionError,
     setSuccess,
     onUploaded: async () => {
+      setIsUploadOpen(false);
       setPage(1);
       await Promise.all([
         reloadDirectories(),
@@ -112,7 +115,7 @@ export function AdminDocumentManager({ area, title, listTitle, description, back
     setSuccess(null);
 
     if (!await confirm({
-      message: `Soll das Dokument "${document.displayName}" wirklich gelöscht werden?`,
+      message: `Soll das Dokument „${document.displayName}“ wirklich gelöscht werden?`,
       confirmLabel: "Löschen",
       variant: "danger",
     })) return;
@@ -195,27 +198,35 @@ export function AdminDocumentManager({ area, title, listTitle, description, back
   ) : null;
 
   if (status === "loading" || isLoading) {
-    return <LoadingScreen className="min-h-screen flex items-center justify-center" />;
+    return <LoadingScreen />;
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="flex-1 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="mb-8">
-          <BackLink href="/admin/dashboard" className="text-base">
-            {backLabel}
-          </BackLink>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">{title}</h1>
-          <p className="text-base text-gray-600 mt-2">{description}</p>
-        </div>
+        <AdminPageHeader
+          title={title}
+          subtitle={description}
+          backLabel={backLabel}
+          action={
+            canManage && (
+              <button
+                type="button"
+                className="btn-primary w-full sm:w-auto"
+                onClick={() => {
+                  setActionError(null);
+                  setIsUploadOpen(true);
+                }}
+              >
+                Dokument hochladen
+              </button>
+            )
+          }
+        />
 
-        <AlertBox type="error" message={visibleError} className="mb-4" />
+        {!isUploadOpen && <AlertBox type="error" message={visibleError} className="mb-4" />}
 
         <AlertBox type="success" message={success} className="mb-4" />
-
-        {canManage && (
-          <DocumentUpload upload={upload} directories={directories} maxUploadMb={maxUploadMb} />
-        )}
 
         <DocumentList
           listTitle={listTitle}
@@ -234,6 +245,26 @@ export function AdminDocumentManager({ area, title, listTitle, description, back
           }
         />
       </div>
+
+      {canManage && (
+        <Modal
+          isOpen={isUploadOpen}
+          onClose={() => {
+            if (!upload.isUploading) setIsUploadOpen(false);
+          }}
+          title="Dokument hochladen"
+          size="lg"
+          closeOnOutsideClick={false}
+        >
+          <AlertBox type="error" message={actionError} className="mb-4" />
+          <DocumentUpload
+            upload={upload}
+            directories={directories}
+            maxUploadMb={maxUploadMb}
+            onCancel={() => setIsUploadOpen(false)}
+          />
+        </Modal>
+      )}
 
       {canManage && (
         <DocumentEditModal

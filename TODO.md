@@ -2,6 +2,8 @@
 
 Legende: [ ] offen, [x] erledigt
 
+- [x] Anmeldungen eines Termins in „Termine verwalten“ (`/admin/termine`) aufklappbar: Namen nach Ja/Nein/Vielleicht und Gastanmeldungen, für ADMIN bearbeitbar (hinzufügen, entfernen, zulassen/ablehnen), für Prüfer lesend; dazu Polish der Termin-Seiten
+
 - [x] Websiteweite Kontrastprüfung: Pagination, Texte, Formulare und Fokuszustände bei heller/dunkler Systemeinstellung verbessern – siehe `.scratch/kontrastpruefung/design.md`
 
 - [x] Termine als Vorlage verwenden: eigenständigen neuen Termin aus einem bestehenden oder vergangenen Termin vorbelegen, Datum leer lassen und bisherige Übernahme des letzten Termins ablösen – siehe `.scratch/termin-als-vorlage/design.md`

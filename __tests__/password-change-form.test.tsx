@@ -27,7 +27,6 @@ describe("PasswordChangeForm", () => {
         />
       );
 
-      expect(screen.getByText("Passwort ändern", { selector: "h2" })).toBeInTheDocument();
       expect(screen.getByLabelText(/Aktuelles Passwort/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Neues Passwort/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Passwort bestätigen/i)).toBeInTheDocument();

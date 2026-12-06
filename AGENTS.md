@@ -19,7 +19,7 @@
 - Gastanmeldungen (admin review of guest sign-ups: `/admin/gastanmeldungen`, badge with open count; see ADR 0014)
 - Login
 - Profil (member profile management)
-- Adminbereich (user + event management)
+- Adminbereich (user + event management; `/admin/termine` shows each Termin's Teilnahmeanmeldungen in an expandable section, editable for ADMIN, read-only for AUDITOR)
 - News
 - Umfragen (member voting on polls: `/umfragen`, short link `/u/<code>`; admin: `/admin/umfragen`)
 - Ausschreibungen (public PDF announcements: `/ausschreibungen`; admin: `/admin/ausschreibungen`)

@@ -7,6 +7,7 @@ import { VOTE_OPTIONS } from "@/lib/vote-utils";
 import { VoteButtonGroup } from "@/components/vote-button-group";
 import { formatDate, formatTime, isEventInPast } from "@/lib/date-utils";
 import { AlertBox } from "@/components/alert-box";
+import { TokenPageLink, TokenPageShell } from "@/components/token-page-shell";
 import { apiFetch } from "@/lib/api-fetch";
 import type { RsvpData } from "@/types";
 
@@ -84,14 +85,10 @@ export default function TokenRsvpPage({ params }: { params: Promise<{ token: str
 
   if (error && !data) {
     return (
-      <main className="flex-1 bg-gray-50">
-        <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 lg:py-10">
-          <div className="card text-center">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Teilnahmeanmeldung</h1>
-            <p className="text-red-700">{error}</p>
-          </div>
-        </div>
-      </main>
+      <TokenPageShell title="Teilnahmeanmeldung">
+        <AlertBox type="error" message={error} className="mb-4" />
+        <TokenPageLink />
+      </TokenPageShell>
     );
   }
 
@@ -120,7 +117,7 @@ export default function TokenRsvpPage({ params }: { params: Promise<{ token: str
               <span className="font-semibold">Datum:</span> {formatDate(data.event.date)}
             </p>
             <p>
-              <span className="font-semibold">Uhrzeit:</span> {formatTime(data.event.timeFrom)} - {formatTime(data.event.timeTo)}
+              <span className="font-semibold">Uhrzeit:</span> {formatTime(data.event.timeFrom)} – {formatTime(data.event.timeTo)}
             </p>
             <p>
               <span className="font-semibold">Ort:</span> {data.event.location}

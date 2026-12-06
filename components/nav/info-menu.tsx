@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDownIcon } from "../icons";
 import { DropdownItem } from "./dropdown-item";
 import { MenuBadge } from "./menu-badge";
+import { VersalText } from "@/components/versal-text";
 
 export const AUSSCHREIBUNGEN_HREF = "/ausschreibungen";
 
@@ -126,7 +127,7 @@ export function MobileInfoMenu({
               className={`${getLinkClasses(item.href, true)} pl-6 flex items-center justify-between`}
               onClick={onItemClick}
             >
-              <span>{item.label}</span>
+              <span><VersalText>{item.label}</VersalText></span>
               {item.href === AUSSCHREIBUNGEN_HREF && (
                 <MenuBadge count={openAusschreibungenCount} label={AUSSCHREIBUNGEN_BADGE_LABEL} />
               )}
@@ -149,7 +150,7 @@ export function MobileInfoMenu({
               className={`${getLinkClasses(item.href, true)} pl-6`}
               onClick={onItemClick}
             >
-              {item.label}
+              <VersalText>{item.label}</VersalText>
             </Link>
           ))}
         </div>

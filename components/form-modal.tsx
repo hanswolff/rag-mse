@@ -17,8 +17,6 @@ interface FormModalProps<T extends object>
   size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "full";
   submitLabel: string;
   submittingLabel?: string;
-  /** "split": zwei volle Buttons nebeneinander (Standard); "end": rechtsbündig mit Trennlinie. */
-  footerVariant?: "split" | "end";
   submitDescribedBy?: string;
   children: (form: FormModalRenderProps<T>) => ReactNode;
 }
@@ -34,7 +32,6 @@ export function FormModal<T extends object>({
   size = "lg",
   submitLabel,
   submittingLabel = "Wird gespeichert…",
-  footerVariant = "split",
   submitDescribedBy,
   children,
   ...formOptions
@@ -56,47 +53,25 @@ export function FormModal<T extends object>({
           <AlertBox type="error" message={serverErrors.general} />
         )}
         {children(form)}
-        {footerVariant === "split" ? (
-          <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            <button
-              type="button"
-              onClick={form.handleClose}
-              disabled={isSubmitting}
-              className="flex-1 btn-outline py-2.5 text-base touch-manipulation"
-            >
-              Abbrechen
-            </button>
-            <LoadingButton
-              type="submit"
-              aria-describedby={submitDescribedBy}
-              loading={isSubmitting}
-              loadingText={submittingLabel}
-              className="flex-1 btn-primary py-2.5 text-base touch-manipulation"
-            >
-              {submitLabel}
-            </LoadingButton>
-          </div>
-        ) : (
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
-              type="button"
-              onClick={form.handleClose}
-              disabled={isSubmitting}
-              className="btn-outline"
-            >
-              Abbrechen
-            </button>
-            <LoadingButton
-              type="submit"
-              aria-describedby={submitDescribedBy}
-              loading={isSubmitting}
-              loadingText={submittingLabel}
-              className="btn-primary"
-            >
-              {submitLabel}
-            </LoadingButton>
-          </div>
-        )}
+        <div className="modal-actions">
+          <button
+            type="button"
+            onClick={form.handleClose}
+            disabled={isSubmitting}
+            className="btn-outline"
+          >
+            Abbrechen
+          </button>
+          <LoadingButton
+            type="submit"
+            aria-describedby={submitDescribedBy}
+            loading={isSubmitting}
+            loadingText={submittingLabel}
+            className="btn-primary"
+          >
+            {submitLabel}
+          </LoadingButton>
+        </div>
       </form>
       <ConfirmCloseModal
         isOpen={form.showCloseConfirm}

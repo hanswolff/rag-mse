@@ -85,8 +85,6 @@ export function PasswordChangeForm({
 
   return (
     <div className="card-compact">
-      <h2 className="text-xl font-semibold text-gray-900 mb-4">Passwort ändern</h2>
-
       <AlertBox type="error" message={error} className="mb-4" />
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>

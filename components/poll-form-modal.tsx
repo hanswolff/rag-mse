@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useState, useCallback, useRef } from "react";
 import { FormModal } from "@/components/form-modal";
+import { ArrowUpIcon, TrashIcon } from "@/components/icons";
 import { pollValidationConfig } from "@/lib/validation-schema";
 import { API_ROUTES } from "@/lib/api-routes";
 import type { NewPollData } from "@/lib/use-poll-management";
@@ -177,7 +178,6 @@ export function PollFormModal({
       title={isEditing ? "Umfrage bearbeiten" : "Neue Umfrage erstellen"}
       submitLabel={isEditing ? "Speichern" : "Erstellen"}
       submittingLabel="Speichern…"
-      footerVariant="end"
     >
       {({ handleChange, handleBlur, shouldShowError, validationErrors }) => (
         <>
@@ -269,7 +269,7 @@ export function PollFormModal({
               checked={pollData.multipleChoice}
               onChange={(e) => setPollData({ ...pollData, multipleChoice: e.target.checked })}
               disabled={isSubmitting}
-              className="h-5 w-5 rounded border-gray-300 text-brand-red-700 focus:ring-brand-red-600"
+              className="form-checkbox"
             />
             <label htmlFor="poll-multiple-choice" className="font-semibold text-gray-900">
               Mehrfachauswahl erlauben
@@ -298,31 +298,31 @@ export function PollFormModal({
                       type="button"
                       onClick={() => moveOption(index, -1)}
                       disabled={index === 0 || isSubmitting}
-                      className="px-2 py-1 text-gray-500 hover:text-gray-700 disabled:opacity-30"
+                      className="btn-icon shrink-0"
                       title="Nach oben"
                       aria-label={`Option ${index + 1} nach oben verschieben`}
                     >
-                      ↑
+                      <ArrowUpIcon className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => moveOption(index, 1)}
                       disabled={index === pollData.options.length - 1 || isSubmitting}
-                      className="px-2 py-1 text-gray-500 hover:text-gray-700 disabled:opacity-30"
+                      className="btn-icon shrink-0"
                       title="Nach unten"
                       aria-label={`Option ${index + 1} nach unten verschieben`}
                     >
-                      ↓
+                      <ArrowUpIcon className="h-4 w-4 rotate-180" />
                     </button>
                     <button
                       type="button"
                       onClick={() => removeOption(index)}
                       disabled={pollData.options.length <= 2 || isSubmitting}
-                      className="px-2 py-1 text-red-700 hover:text-red-700 disabled:opacity-30"
+                      className="btn-icon-danger shrink-0"
                       title="Entfernen"
                       aria-label={`Option ${index + 1} entfernen`}
                     >
-                      ✕
+                      <TrashIcon className="h-4 w-4" />
                     </button>
                   </div>
                   {optionErrors[index] && (

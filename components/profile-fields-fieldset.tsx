@@ -193,7 +193,7 @@ export function ProfileFieldsFieldset({
             type="checkbox"
             checked={formData.hasPossessionCard}
             onChange={(e) => onHasPossessionCardChange(e.target.checked)}
-            className="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+            className="form-checkbox"
             disabled={disabled}
           />
           <label htmlFor="hasPossessionCard" className="text-gray-700 cursor-pointer">

@@ -2,16 +2,15 @@ export { metadata } from "./metadata";
 
 import Link from "next/link";
 import { DownloadDocumentIcon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
 
 export default function SicherheitsbelehrungPage() {
   return (
     <main className="flex-1 bg-gray-50">
+      <PageHeader title="Sicherheitsbelehrung" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <section className="card p-6 sm:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 text-center">
-            Sicherheitsbelehrung
-          </h1>
-          <div className="space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
+        <section className="card">
+          <div className="[&>:first-child]:mt-0 space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-6 mb-3">
               Verpflichtung zur Sicherheitsbelehrung
             </h2>
@@ -30,7 +29,7 @@ export default function SicherheitsbelehrungPage() {
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-6 mb-3">
               Besondere Schwerpunkte der Sicherheitsbelehrung
             </h2>
-            <ul className="list-disc list-inside ml-4 space-y-1">
+            <ul className="list-disc pl-8 space-y-1">
               <li>Aufbewahrungsvorschriften</li>
               <li>Transport von Waffen und Munition</li>
               <li>Waffenbesitzkarten für alle mitgeführten Waffen</li>

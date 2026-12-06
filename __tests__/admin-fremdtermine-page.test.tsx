@@ -121,7 +121,7 @@ describe("Admin-Seite Fremdtermine", () => {
     const management = mockManagement();
     render(<FremdterminePage />);
 
-    await userEvent.click(screen.getByRole("button", { name: "+ Neuer Fremdtermin" }));
+    await userEvent.click(screen.getByRole("button", { name: "Neuer Fremdtermin" }));
     expect(management.form.openCreate).toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: "Fremdtermin bearbeiten: RDL Schießausbildung" }));
@@ -137,7 +137,7 @@ describe("Admin-Seite Fremdtermine", () => {
     render(<FremdterminePage />);
 
     expect(screen.getByText("RDL Schießausbildung")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "+ Neuer Fremdtermin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Neuer Fremdtermin" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Fremdtermin (bearbeiten|löschen)/ })).not.toBeInTheDocument();
   });
 

@@ -8,7 +8,7 @@ export default function AdminMemberDocumentsPage() {
       area="MEMBER"
       title="Dokumente für Mitglieder verwalten"
       listTitle="Dokumente für Mitglieder"
-      description="Dokumente für Mitglieder hochladen, durchsuchen, ansehen und verwalten"
+      description="Dokumente für Mitglieder hochladen, durchsuchen, ansehen und verwalten."
     />
   );
 }

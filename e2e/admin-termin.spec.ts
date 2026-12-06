@@ -16,7 +16,7 @@ test("Admin legt einen Termin an, der in der öffentlichen Liste erscheint", asy
   await anmelden(page, E2E_ADMIN);
 
   await page.goto("/admin/termine");
-  await page.getByRole("button", { name: "Neuen Termin erstellen" }).click();
+  await page.getByRole("button", { name: "Neuer Termin" }).click();
 
   const modal = page.getByRole("dialog");
   await expect(

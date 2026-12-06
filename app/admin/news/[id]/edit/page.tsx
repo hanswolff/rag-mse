@@ -140,7 +140,7 @@ export default function NewsEditPage({ params }: { params: Promise<{ id: string 
             Zurück zur News
           </BackLink>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">News bearbeiten</h1>
-          <p className="text-base sm:text-base text-gray-600 mt-2">Aktualisieren Sie diese News</p>
+          <p className="text-base text-gray-600 mt-2">Aktualisieren Sie diese News.</p>
         </div>
 
         <AlertBox type="error" message={error} className="mb-4" />
@@ -198,7 +198,7 @@ export default function NewsEditPage({ params }: { params: Promise<{ id: string 
                   type="checkbox"
                   checked={newNews.published}
                   onChange={(e) => setNewNews({ ...newNews, published: e.target.checked })}
-                  className="h-4 w-4 text-brand-red-600 border-gray-300 rounded focus:ring-brand-red-600"
+                  className="form-checkbox"
                   disabled={isSubmitting}
                 />
                 <label htmlFor="newsPublished" className="text-base text-gray-700">

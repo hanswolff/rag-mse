@@ -52,7 +52,7 @@ describe("TerminePage", () => {
     render(view);
 
     expect(screen.getByText("15.02.2026")).toBeInTheDocument();
-    expect(screen.getByText("18:00 - 20:00")).toBeInTheDocument();
+    expect(screen.getByText("18:00 – 20:00")).toBeInTheDocument();
     expect(screen.getByText("Zurück")).toBeInTheDocument();
     expect(screen.getByText("Weiter")).toBeInTheDocument();
   });
@@ -76,7 +76,7 @@ describe("TerminePage", () => {
     expect(
       screen.getByRole("heading", { name: "Dynamisches Pistolenschießen Level 1" })
     ).toBeInTheDocument();
-    expect(screen.getByText("15.02.2026, 18:00 - 20:00")).toBeInTheDocument();
+    expect(screen.getByText("15.02.2026, 18:00 – 20:00")).toBeInTheDocument();
   });
 
   it("keeps the date as heading when no title is set", async () => {
@@ -95,7 +95,7 @@ describe("TerminePage", () => {
     render(view);
 
     expect(screen.getByRole("heading", { name: "15.02.2026" })).toBeInTheDocument();
-    expect(screen.getByText("18:00 - 20:00")).toBeInTheDocument();
+    expect(screen.getByText("18:00 – 20:00")).toBeInTheDocument();
   });
 
   it("renders each Terminart with a visually distinct badge", async () => {

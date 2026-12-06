@@ -5,12 +5,12 @@ import { appName } from "@/lib/site-config";
 export function AuthCardHeading({ title }: { title: string }) {
   return (
     <>
-      <h1 className="text-2xl sm:text-3xl font-bold text-center mb-4 sm:mb-6 text-brand-blue-900">
+      <p className="text-2xl sm:text-3xl font-bold text-center mb-4 sm:mb-6 text-brand-blue-900">
         {appName}
-      </h1>
-      <h2 className="text-lg sm:text-xl font-semibold text-center mb-4 sm:mb-6 text-brand-red-700">
+      </p>
+      <h1 className="text-lg sm:text-xl font-semibold text-center mb-4 sm:mb-6 text-brand-red-700">
         {title}
-      </h2>
+      </h1>
     </>
   );
 }

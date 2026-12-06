@@ -138,7 +138,7 @@ describe("EventDetailPage", () => {
     });
 
     expect(screen.getByText("15.02.2026")).toBeInTheDocument();
-    expect(screen.getByText("18:00 - 20:00")).toBeInTheDocument();
+    expect(screen.getByText("18:00 – 20:00")).toBeInTheDocument();
     expect(screen.getByText("Test Location, Musterstraße 1, 12345 Musterstadt")).toBeInTheDocument();
     expect(screen.getByText("Test Description")).toBeInTheDocument();
   });
@@ -163,7 +163,7 @@ describe("EventDetailPage", () => {
     expect(
       screen.getByRole("heading", { name: "Dynamisches Pistolenschießen Level 1" })
     ).toBeInTheDocument();
-    expect(screen.getByText("15.02.2026, 18:00 - 20:00")).toBeInTheDocument();
+    expect(screen.getByText("15.02.2026, 18:00 – 20:00")).toBeInTheDocument();
   });
 
   it("shows the cost note when one is set", async () => {

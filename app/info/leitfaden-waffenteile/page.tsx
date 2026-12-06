@@ -2,16 +2,15 @@ export { metadata } from "./metadata";
 
 import Link from "next/link";
 import { DownloadDocumentIcon, ExternalLinkIcon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
 
 export default function LeitfadenWaffenteilePage() {
   return (
     <main className="flex-1 bg-gray-50">
+      <PageHeader title="Leitfaden Waffenteile" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <section className="card p-6 sm:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 text-center">
-            Leitfaden Waffenteile
-          </h1>
-          <div className="space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
+        <section className="card">
+          <div className="[&>:first-child]:mt-0 space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
             <p>
               Mit der Änderung des Waffengesetzes vom 19.02.2020 ändern sich die rechtlichen
               Einstufungen von bestimmten Bauteilen bei Schusswaffen.
@@ -25,7 +24,7 @@ export default function LeitfadenWaffenteilePage() {
             <p>
               Das Dokument enthält:
             </p>
-            <ul className="list-disc list-inside ml-4 space-y-2">
+            <ul className="list-disc pl-8 space-y-2">
               <li>Übersicht über die Änderungen im Waffengesetz</li>
               <li>Detaillierte Darstellung der betroffenen Bauteile</li>
               <li>Fotodokumentation der wesentlichen Waffenteile</li>

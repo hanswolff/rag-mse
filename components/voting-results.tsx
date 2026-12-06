@@ -33,6 +33,80 @@ export interface VoteCounts {
   VIELLEICHT: number;
 }
 
+interface RegistrationGroupsProps {
+  votes: Vote[];
+  onAddVote?: (vote: VoteType) => void;
+  onRemoveVote?: (voteId: string, registration: EditableRegistration) => void;
+  registrationActionKey?: string | null;
+  className?: string;
+}
+
+export function RegistrationGroups({
+  votes,
+  onAddVote,
+  onRemoveVote,
+  registrationActionKey = null,
+  className = "space-y-4",
+}: RegistrationGroupsProps) {
+  const votesByOption = VOTE_OPTIONS.map((option) => ({
+    ...option,
+    votes: votes.filter((v) => v.vote === option.value),
+  }));
+
+  return (
+    <div className={className}>
+      {votesByOption.map((option) => (
+        <div key={option.value}>
+          <div className="mb-2 flex items-center gap-2">
+            <div className={`text-sm font-semibold px-2 py-1 rounded inline-block ${option.color}`}>
+              {option.label} ({option.votes.length})
+            </div>
+            {onAddVote && (
+              <button
+                type="button"
+                onClick={() => onAddVote(option.value)}
+                className="btn-icon"
+                aria-label={`${option.label}: Anmeldung hinzufügen`}
+              >
+                <PlusIcon className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <ul className="space-y-1.5 ml-2">
+            {option.votes.map((vote) => {
+              const registration = vote.registration;
+              return (
+              <li
+                key={vote.id}
+                className="text-gray-700 text-sm sm:text-base flex items-start gap-2"
+              >
+                <span className="min-w-0 break-words py-0.5">{vote.user.name}</span>
+                {registration && onRemoveVote && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveVote(vote.id, registration)}
+                    disabled={registrationActionKey === `delete-${vote.id}`}
+                    className="btn-icon-danger shrink-0"
+                    aria-label={`${vote.user.name}: Anmeldung entfernen`}
+                  >
+                    <CloseSmallIcon className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </li>
+              );
+            })}
+            {option.votes.length === 0 && (
+              <li className="text-muted text-sm italic">
+                Keine Anmeldungen
+              </li>
+            )}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 interface VotingResultsProps {
   votes?: Vote[];
   voteCounts: VoteCounts;
@@ -54,11 +128,6 @@ export function VotingResults({
 }: VotingResultsProps) {
   const registrationCountLabel = formatRegistrationCount(voteCounts);
 
-  const votesByOption = VOTE_OPTIONS.map((option) => ({
-    ...option,
-    votes: votes?.filter((v) => v.vote === option.value) || [],
-  }));
-
   return (
     <>
       <div>
@@ -76,56 +145,12 @@ export function VotingResults({
               <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
                 Angemeldet sind:
               </h3>
-              <div className="space-y-4">
-                {votesByOption.map((option) => (
-                  <div key={option.value}>
-                    <div className="mb-2 flex items-center gap-2">
-                      <div className={`text-sm font-semibold px-2 py-1 rounded inline-block ${option.color}`}>
-                        {option.label} ({option.votes.length})
-                      </div>
-                      {onAddVote && (
-                        <button
-                          type="button"
-                          onClick={() => onAddVote(option.value)}
-                          className="btn-icon"
-                          aria-label={`${option.label}: Anmeldung hinzufügen`}
-                        >
-                          <PlusIcon className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-                    <ul className="space-y-1.5 ml-2">
-                      {option.votes.map((vote) => {
-                        const registration = vote.registration;
-                        return (
-                        <li
-                          key={vote.id}
-                          className="text-gray-700 text-sm sm:text-base flex items-center gap-2"
-                        >
-                          <span>{vote.user.name}</span>
-                          {registration && onRemoveVote && (
-                            <button
-                              type="button"
-                              onClick={() => onRemoveVote(vote.id, registration)}
-                              disabled={registrationActionKey === `delete-${vote.id}`}
-                              className="btn-icon-danger"
-                              aria-label={`${vote.user.name}: Anmeldung entfernen`}
-                            >
-                              <CloseSmallIcon className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </li>
-                        );
-                      })}
-                      {option.votes.length === 0 && (
-                        <li className="text-muted text-sm italic">
-                          Keine Anmeldungen
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              <RegistrationGroups
+                votes={votes ?? []}
+                onAddVote={onAddVote}
+                onRemoveVote={onRemoveVote}
+                registrationActionKey={registrationActionKey}
+              />
             </div>
           )}
         </div>

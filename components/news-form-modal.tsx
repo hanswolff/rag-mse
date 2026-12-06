@@ -106,7 +106,7 @@ export function NewsFormModal({
               type="checkbox"
               checked={newsData.published}
               onChange={(e) => handleChange("published", e.target.checked)}
-              className="h-4 w-4 text-brand-red-600 border-gray-300 rounded focus:ring-brand-red-600"
+              className="form-checkbox"
               disabled={isSubmitting}
             />
             <label htmlFor="news-published" className="text-base text-gray-700">

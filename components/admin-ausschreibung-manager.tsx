@@ -11,6 +11,9 @@ import { LoadingScreen } from "@/components/loading-screen";
 import { LoadingIndicator } from "@/components/loading-indicator";
 import { PdfViewerLazy } from "@/components/pdf-viewer-lazy";
 import { VisibilityBadge } from "@/components/visibility-badge";
+import { AlertBox } from "@/components/alert-box";
+import { AdminPageHeader } from "@/components/admin-page-header";
+import { EmptyNewsIllustration } from "@/components/empty-illustrations";
 import { VisibilitySelect } from "@/components/visibility-select";
 import { useFormModal } from "@/lib/use-form-modal";
 import { apiFetch } from "@/lib/api-fetch";
@@ -97,7 +100,7 @@ function AusschreibungFormFields({
         ref={fileInputRef}
         type="file"
         accept="application/pdf"
-        className="form-input"
+        className="form-file"
         onChange={(event) => setForm((prev) => ({ ...prev, file: event.target.files?.[0] || null }))}
         disabled={disabled}
       />
@@ -134,10 +137,8 @@ function AusschreibungFormFields({
 
       {variant === "create" ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {dateField}
-            {fileField}
-          </div>
+          {fileField}
+          {dateField}
           {visibilityField}
         </>
       ) : (
@@ -214,9 +215,9 @@ function AusschreibungEditModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             <AusschreibungFormFields variant="edit" form={form} setForm={setForm} disabled={isSaving} />
 
-            {error && <p className="text-red-600 text-sm">{error}</p>}
+            <AlertBox type="error" message={error} />
 
-            <div className="flex justify-end gap-3">
+            <div className="modal-actions">
               <button type="button" className="btn-outline" onClick={handleClose} disabled={isSaving}>
                 Abbrechen
               </button>
@@ -248,6 +249,8 @@ export function AdminAusschreibungManager() {
   const [uploadForm, setUploadForm] = useState<NewAusschreibungInput>(EMPTY_FORM);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const uploadFileInputRef = useRef<HTMLInputElement>(null);
 
   const [editing, setEditing] = useState<AusschreibungItem | null>(null);
@@ -285,6 +288,12 @@ export function AdminAusschreibungManager() {
     [ausschreibungen]
   );
 
+  useEffect(() => {
+    if (!success) return;
+    const timer = window.setTimeout(() => setSuccess(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [success]);
+
   async function handleUpload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setUploadError("");
@@ -309,6 +318,8 @@ export function AdminAusschreibungManager() {
         uploadFileInputRef.current.value = "";
       }
       setAusschreibungen((prev) => [...prev, created]);
+      setIsCreateOpen(false);
+      setSuccess("Ausschreibung wurde angelegt");
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Ausschreibung konnte nicht angelegt werden");
     } finally {
@@ -347,6 +358,7 @@ export function AdminAusschreibungManager() {
 
       setEditing(null);
       setAusschreibungen((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      setSuccess("Ausschreibung wurde gespeichert");
     } catch (error) {
       setEditError(error instanceof Error ? error.message : "Ausschreibung konnte nicht gespeichert werden");
     } finally {
@@ -357,7 +369,7 @@ export function AdminAusschreibungManager() {
   async function handleDelete(ausschreibung: AusschreibungItem) {
     const confirmed = await confirm({
       title: "Ausschreibung löschen",
-      message: `Soll die Ausschreibung "${ausschreibung.title}" wirklich endgültig gelöscht werden?`,
+      message: `Soll die Ausschreibung „${ausschreibung.title}“ wirklich endgültig gelöscht werden?`,
       confirmLabel: "Löschen",
       variant: "danger",
     });
@@ -369,6 +381,7 @@ export function AdminAusschreibungManager() {
         fallbackError: "Ausschreibung konnte nicht gelöscht werden",
       });
       setAusschreibungen((prev) => prev.filter((item) => item.id !== ausschreibung.id));
+      setSuccess("Ausschreibung wurde gelöscht");
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Ausschreibung konnte nicht gelöscht werden");
     }
@@ -380,17 +393,37 @@ export function AdminAusschreibungManager() {
 
   return (
     <main className="flex-1 bg-gray-50">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Ausschreibungen verwalten</h1>
-          <p className="text-base text-gray-600 mt-2">
-            Bekanntmachungen externer Wettbewerbe und Veranstaltungen anlegen, bearbeiten und löschen.
-          </p>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <AdminPageHeader
+          title="Ausschreibungen verwalten"
+          subtitle="Bekanntmachungen externer Wettbewerbe und Veranstaltungen anlegen, bearbeiten und löschen."
+          action={
+            canManage && (
+              <button
+                type="button"
+                onClick={() => {
+                  setUploadError("");
+                  setUploadForm(EMPTY_FORM);
+                  setIsCreateOpen(true);
+                }}
+                className="btn-primary w-full sm:w-auto"
+              >
+                Neue Ausschreibung
+              </button>
+            )
+          }
+        />
 
         {canManage && (
-          <section className="card-compact mb-6">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Neue Ausschreibung anlegen</h2>
+          <Modal
+            isOpen={isCreateOpen}
+            onClose={() => {
+              if (!isUploading) setIsCreateOpen(false);
+            }}
+            title="Neue Ausschreibung anlegen"
+            size="lg"
+            closeOnOutsideClick={false}
+          >
             <form onSubmit={handleUpload} className="space-y-4">
               <AusschreibungFormFields
                 variant="create"
@@ -400,21 +433,28 @@ export function AdminAusschreibungManager() {
                 fileInputRef={uploadFileInputRef}
               />
 
-              {uploadError && <p className="text-red-600 text-sm">{uploadError}</p>}
+              <AlertBox type="error" message={uploadError} />
 
-              <button type="submit" className="btn-primary px-4 py-2 text-base" disabled={isUploading}>
-                {isUploading ? "Wird hochgeladen…" : "Ausschreibung anlegen"}
-              </button>
+              <div className="modal-actions">
+                <button type="button" className="btn-outline" onClick={() => setIsCreateOpen(false)} disabled={isUploading}>
+                  Abbrechen
+                </button>
+                <button type="submit" className="btn-primary" disabled={isUploading}>
+                  {isUploading ? "Wird hochgeladen…" : "Ausschreibung anlegen"}
+                </button>
+              </div>
             </form>
-          </section>
+          </Modal>
         )}
 
-        {loadError && <p className="text-red-600 text-sm mb-4">{loadError}</p>}
+        <AlertBox type="success" message={success} className="mb-4" />
+        <AlertBox type="error" message={loadError} className="mb-4" />
 
         {isLoading ? (
           <LoadingIndicator size="md" className="text-gray-400" />
         ) : sorted.length === 0 ? (
           <div className="card empty-state">
+            <EmptyNewsIllustration className="empty-state-icon" />
             <p className="text-gray-500 text-base sm:text-lg font-medium">Keine Ausschreibungen vorhanden</p>
           </div>
         ) : (
@@ -422,9 +462,9 @@ export function AdminAusschreibungManager() {
             {sorted.map((ausschreibung) => (
               <div key={ausschreibung.id} className="card-compact flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-gray-900 truncate">{ausschreibung.title}</h3>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isCurrent(ausschreibung.expiresAt) ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="min-w-0 font-semibold text-gray-900 break-words">{ausschreibung.title}</h3>
+                    <span className={`badge ${isCurrent(ausschreibung.expiresAt) ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}`}>
                       {isCurrent(ausschreibung.expiresAt) ? "Aktuell" : "Historisch"}
                     </span>
                     <VisibilityBadge visibility={ausschreibung.visibility} showPublic />
@@ -433,16 +473,16 @@ export function AdminAusschreibungManager() {
                     Anzeigen bis {formatDateUtc(ausschreibung.expiresAt)} · {formatFileSize(ausschreibung.sizeBytes)}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button type="button" className="btn-secondary text-sm" onClick={() => setViewing(ausschreibung)}>
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row shrink-0">
+                  <button type="button" className="btn-outline btn-compact" onClick={() => setViewing(ausschreibung)}>
                     Ansehen
                   </button>
                   {canManage && (
                     <>
-                      <button type="button" className="btn-outline text-sm" onClick={() => openEdit(ausschreibung)}>
+                      <button type="button" className="btn-outline btn-compact" onClick={() => openEdit(ausschreibung)}>
                         Bearbeiten
                       </button>
-                      <button type="button" className="btn-danger text-sm" onClick={() => handleDelete(ausschreibung)}>
+                      <button type="button" className="btn-danger-outline btn-compact" onClick={() => handleDelete(ausschreibung)}>
                         Löschen
                       </button>
                     </>

@@ -116,15 +116,23 @@ body {
   }
 
   .btn-icon-danger {
-    @apply inline-flex h-7 w-7 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 transition-colors hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 transition-colors hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-danger {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:ring-offset-2 focus:ring-offset-white disabled:opacity-60 disabled:cursor-not-allowed bg-red-600 text-white hover:bg-red-700;
   }
 
+  .btn-danger-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:ring-offset-2 focus:ring-offset-white disabled:opacity-60 disabled:cursor-not-allowed border border-red-300 bg-white text-red-700 hover:bg-red-50 hover:border-red-400;
+  }
+
   .btn-outline-inverse {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-brand-blue-900 disabled:opacity-60 disabled:cursor-not-allowed border border-white text-white hover:bg-white hover:text-brand-blue-900;
+  }
+
+  .btn-compact {
+    @apply px-3 py-2.5 sm:py-1.5 touch-manipulation;
   }
 
   .document-download-link {
@@ -151,6 +159,10 @@ body {
     @apply text-left;
   }
 
+  .disclosure-toggle {
+    @apply inline-flex min-h-11 items-center gap-1 rounded text-base font-semibold text-brand-blue-800 sm:min-h-0 hover:text-brand-blue-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600/30 touch-manipulation;
+  }
+
   .link-primary {
     @apply text-brand-red-700 hover:text-brand-red-800 hover:underline;
   }
@@ -161,10 +173,6 @@ body {
 
   .card-compact {
     @apply bg-white shadow rounded-lg p-4 sm:p-6;
-  }
-
-  .card-compact h2 {
-    @apply text-gray-500;
   }
 
   .card-feature {
@@ -199,7 +207,7 @@ body {
   }
 
   .empty-state-icon {
-    @apply w-20 h-20 sm:w-24 sm:h-24 text-brand-blue-200 mb-4;
+    @apply w-20 h-20 sm:w-24 sm:h-24 text-brand-blue-400 mb-4;
   }
 
   .form-label {
@@ -207,15 +215,27 @@ body {
   }
 
   .form-input {
-    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 placeholder:text-gray-600 placeholder:italic focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 placeholder:text-gray-600 placeholder:italic focus:border-brand-red-600 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .form-select {
-    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 focus:border-brand-red-600 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .form-textarea {
-    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 placeholder:text-gray-600 placeholder:italic focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base resize-y disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 placeholder:text-gray-600 placeholder:italic focus:border-brand-red-600 text-base sm:text-base resize-y disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .modal-actions {
+    @apply flex flex-col gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end;
+  }
+
+  .modal-actions > * {
+    @apply w-full py-2.5 sm:w-auto sm:py-2 touch-manipulation;
+  }
+
+  .form-file {
+    @apply block w-full text-base text-gray-700 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-brand-blue-200 file:bg-white file:px-4 file:py-2 file:text-base file:font-semibold file:text-brand-blue-900 hover:file:bg-brand-blue-50 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .form-help {
@@ -259,11 +279,11 @@ body {
   }
 
   .form-checkbox {
-    @apply h-5 w-5 rounded border-gray-500 text-brand-red-700 focus:ring-brand-red-600 disabled:opacity-50;
+    @apply h-5 w-5 shrink-0 rounded border-gray-500 accent-brand-red-600 text-brand-red-700 focus:ring-brand-red-600 disabled:opacity-50;
   }
 
   .upload-dropzone {
-    @apply flex min-h-32 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40;
+    @apply flex min-h-32 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center transition-colors;
   }
 
   .upload-dropzone:hover {
@@ -471,24 +491,36 @@ body {
   opacity: 0.38;
 }
 
-.hero-eyebrow {
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.08);
-  padding: 0.55rem 0.9rem;
-  color: var(--brand-gold-400);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  backdrop-filter: blur(10px);
-}
-
-@media (min-width: 640px) {
+@layer components {
   .hero-eyebrow {
-    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.08);
+    padding: 0.5rem 0.9rem;
+    color: var(--brand-gold-400);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-align: left;
+    text-wrap: balance;
+    backdrop-filter: blur(10px);
+  }
+
+  .hero-eyebrow > svg {
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 640px) {
+    .hero-eyebrow {
+      font-size: 0.85rem;
+    }
   }
 }
 
@@ -795,6 +827,10 @@ body {
 }
 
 @media (max-width: 639px) {
+  .calendar-shell .fc .fc-button {
+    min-height: 2.75rem;
+  }
+
   .calendar-shell .fc .fc-header-toolbar {
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -850,7 +886,7 @@ body {
   }
 
   .calendar-filters-legend {
-    @apply float-left mr-1 text-sm font-semibold uppercase tracking-wide text-brand-blue-600;
+    @apply float-left w-full sm:w-auto mr-1 text-sm font-semibold uppercase tracking-wide text-brand-blue-600;
   }
 
   .calendar-filter {

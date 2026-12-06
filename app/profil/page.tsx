@@ -225,8 +225,11 @@ export default function ProfilePage() {
     <main className="flex-1 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Mein Profil</h1>
-          <p className="text-gray-600 mt-2">Verwalten Sie Ihre persönlichen Daten</p>
+          <BackLink href="/" className="text-base">
+            Zurück zur Startseite
+          </BackLink>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">Mein Profil</h1>
+          <p className="text-base text-gray-600 mt-2">Verwalten Sie Ihre persönlichen Daten.</p>
         </div>
 
         <div className="space-y-6">
@@ -268,7 +271,7 @@ export default function ProfilePage() {
                 type="submit"
                 loading={isSaving}
                 loadingText="Speichern…"
-                className="btn-primary py-2.5 sm:py-2 text-base sm:text-base touch-manipulation w-auto"
+                className="btn-primary py-2.5 sm:py-2 touch-manipulation"
               >
                 Speichern
               </LoadingButton>
@@ -277,7 +280,7 @@ export default function ProfilePage() {
 
           {profile && (
             <div className="mt-6 pt-6 border-t border-gray-200">
-              <h3 className="text-base font-medium text-gray-500">Konto-Informationen</h3>
+              <h2 className="text-base font-medium text-gray-500">Konto-Informationen</h2>
               <dl className="mt-2 space-y-1">
                 <div className="flex">
                   <dt className="text-base text-gray-600">Rolle:</dt>
@@ -290,12 +293,6 @@ export default function ProfilePage() {
           )}
           </div>
 
-        </div>
-
-        <div className="mt-6 text-center">
-          <BackLink href="/" className="text-base">
-            Zurück zur Startseite
-          </BackLink>
         </div>
       </div>
     </main>

@@ -192,11 +192,11 @@ export default function AdminNotificationsPage() {
           <button
             type="button"
             onClick={() => setViewingNotification(item)}
-            className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+            className="btn-icon"
             title="Inhalt anzeigen"
             aria-label="Benachrichtigungsinhalt anzeigen"
           >
-            <EyeIcon className="h-5 w-5" />
+            <EyeIcon className="h-4 w-4" />
           </button>
         </td>
         <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">
@@ -210,7 +210,7 @@ export default function AdminNotificationsPage() {
         <td className="px-4 py-3 text-sm text-gray-900">
           {item.user.name
             ? <SearchHighlight text={item.user.name} query={searchQuery} />
-            : "-"}
+            : "–"}
         </td>
         <td className="px-4 py-3 text-sm text-gray-700 break-all">
           <SearchHighlight text={item.user.email} query={searchQuery} />
@@ -221,7 +221,7 @@ export default function AdminNotificationsPage() {
               {formatDate(item.event.date)}
             </td>
             <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">
-              {formatTime(item.event.timeFrom)} - {formatTime(item.event.timeTo)}
+              {formatTime(item.event.timeFrom)} – {formatTime(item.event.timeTo)}
             </td>
             <td className="px-4 py-3 text-sm text-gray-900">
               {item.event.location}
@@ -245,6 +245,7 @@ export default function AdminNotificationsPage() {
       <button
         type="button"
         onClick={() => handleTypeChange("event")}
+        aria-pressed={notificationType === "event"}
         className={`px-4 py-2 text-sm font-medium transition-colors ${
           notificationType === "event"
             ? "border-b-2 border-brand-red-600 text-brand-red-600"
@@ -256,6 +257,7 @@ export default function AdminNotificationsPage() {
       <button
         type="button"
         onClick={() => handleTypeChange("poll")}
+        aria-pressed={notificationType === "poll"}
         className={`px-4 py-2 text-sm font-medium transition-colors ${
           notificationType === "poll"
             ? "border-b-2 border-brand-red-600 text-brand-red-600"
@@ -284,16 +286,14 @@ export default function AdminNotificationsPage() {
           <button
             type="button"
             onClick={() => setViewingNotification(item)}
-            className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
-            title="Inhalt anzeigen"
-            aria-label="Benachrichtigungsinhalt anzeigen"
+            className="btn-outline btn-compact shrink-0"
           >
-            <EyeIcon className="h-5 w-5" />
+            Ansehen
           </button>
         </div>
         <p className="text-base text-gray-900">
           <span className="font-semibold">Name:</span>{" "}
-          {item.user.name ? <SearchHighlight text={item.user.name} query={searchQuery} /> : "-"}
+          {item.user.name ? <SearchHighlight text={item.user.name} query={searchQuery} /> : "–"}
         </p>
         <p className="text-base text-gray-700 break-all">
           <span className="font-semibold text-gray-900">E-Mail:</span>{" "}
@@ -306,7 +306,7 @@ export default function AdminNotificationsPage() {
             </p>
             <p className="text-base text-gray-700">
               <span className="font-semibold text-gray-900">Uhrzeit:</span>{" "}
-              {formatTime(item.event.timeFrom)} - {formatTime(item.event.timeTo)}
+              {formatTime(item.event.timeFrom)} – {formatTime(item.event.timeTo)}
             </p>
             <p className="text-base text-gray-900 break-words">
               <span className="font-semibold">Ort:</span> {item.event.location}
@@ -324,7 +324,7 @@ export default function AdminNotificationsPage() {
   return (
     <AdminListShell
       title="Benachrichtigungen"
-      subtitle="Versendete Benachrichtigungen der letzten 30 Tage"
+      subtitle="Versendete Benachrichtigungen der letzten 30 Tage."
       listTitle="Versandverlauf"
       error={error}
       aboveList={typeTabs}
@@ -390,7 +390,7 @@ export default function AdminNotificationsPage() {
                 </div>
               </>
             ) : (
-              <p className="text-base text-gray-500">Vorschau wird geladen …</p>
+              <p className="text-base text-gray-500">Vorschau wird geladen…</p>
             )}
 
             {viewingNotification.type === "event" && (

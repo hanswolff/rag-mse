@@ -213,7 +213,7 @@ export function UserFormModal({
                 type="checkbox"
                 checked={userData.hasPossessionCard}
                 onChange={(e) => handleChange("hasPossessionCard", e.target.checked)}
-                className="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                className="form-checkbox"
                 disabled={isSubmitting}
               />
               <label htmlFor="modal-hasPossessionCard" className="text-gray-700 cursor-pointer">

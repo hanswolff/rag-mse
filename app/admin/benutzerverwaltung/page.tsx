@@ -7,9 +7,11 @@ import { useUserManagement } from "@/lib/use-user-management";
 import { formatDate } from "@/lib/date-utils";
 import { UserFormModal } from "@/components/user-form-modal";
 import { LoadingButton } from "@/components/loading-button";
-import { BackLink } from "@/components/back-link";
+import { useState } from "react";
+import { AdminPageHeader } from "@/components/admin-page-header";
+import { Modal } from "@/components/modal";
 import { Permissions } from "@/lib/permissions";
-import { PencilIcon, TrashIcon, UserIcon, UsersIcon, MailIcon } from "@/components/icons";
+import { UsersIcon } from "@/components/icons";
 import type { User } from "@/types";
 import { AlertBox } from "@/components/alert-box";
 
@@ -19,16 +21,17 @@ function InviteForm({
   onSubmit,
   isSubmitting,
   error,
+  onCancel,
 }: {
   email: string;
   setEmail: (value: string) => void;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: (e: React.FormEvent) => void | Promise<void>;
   isSubmitting: boolean;
   error?: string;
+  onCancel: () => void;
 }) {
   return (
-    <div className="card-compact">
-      <h2 className="text-lg sm:text-xl font-semibold mb-2">Einladung versenden</h2>
+    <div>
       <p className="text-base text-gray-600 mb-4">
         Mitglieder legen ihr Benutzerkonto über einen Einladungslink selbst an.
       </p>
@@ -44,7 +47,6 @@ function InviteForm({
             className={`form-input ${error ? "border-red-500 focus:border-red-500" : ""}`}
             placeholder="beispiel@email.de"
             disabled={isSubmitting}
-            autoFocus
             aria-invalid={!!error}
             aria-describedby={error ? "invite-email-error" : undefined}
           />
@@ -54,14 +56,19 @@ function InviteForm({
             </p>
           )}
         </div>
-        <LoadingButton
-          type="submit"
-          loading={isSubmitting}
-          loadingText="Wird versendet…"
-          className="w-full btn-primary py-2.5 sm:py-2 text-base sm:text-base touch-manipulation"
-        >
-          Einladung senden
-        </LoadingButton>
+        <div className="modal-actions">
+          <button type="button" className="btn-outline" onClick={onCancel} disabled={isSubmitting}>
+            Abbrechen
+          </button>
+          <LoadingButton
+            type="submit"
+            loading={isSubmitting}
+            loadingText="Wird versendet…"
+            className="btn-primary"
+          >
+            Einladung senden
+          </LoadingButton>
+        </div>
       </form>
     </div>
   );
@@ -103,9 +110,9 @@ function UserList({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-medium text-gray-900">{user.name}</h3>
+                  <h3 className="font-semibold text-gray-900">{user.name}</h3>
                   <span
-                    className={`px-2 py-1 text-base font-medium rounded ${
+                    className={`badge ${
                       user.role === "SITE_ADMINISTRATOR"
                         ? "bg-amber-100 text-amber-800"
                         : user.role === "ADMIN"
@@ -125,20 +132,15 @@ function UserList({
                 </div>
               </div>
               {canManage && (
-                <div className="flex items-start gap-1.5 sm:justify-end">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-end sm:max-w-md">
                   {canImpersonateUser(user) && (
                     <button
                       onClick={() => void onImpersonate(user)}
                       disabled={impersonatingUserId !== null}
                       aria-label={`Als Benutzer einloggen: ${user.name}`}
-                      title={`Als Benutzer einloggen: ${user.name}`}
-                      className={`inline-flex h-8 w-8 items-center justify-center rounded-md focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 ${
-                        impersonatingUserId === null
-                          ? "bg-amber-100 text-amber-800 hover:bg-amber-200"
-                          : "bg-gray-100 text-muted cursor-not-allowed"
-                      }`}
+                      className="btn-outline btn-compact"
                     >
-                      <UserIcon className="h-4 w-4" />
+                      Als Benutzer einloggen
                     </button>
                   )}
                   {!user.activatedAt && (
@@ -146,33 +148,28 @@ function UserList({
                       onClick={() => void onResendInvitation(user.email)}
                       disabled={resendingInvitationEmail !== null}
                       aria-label={`Einladung erneut senden: ${user.name}`}
-                      title="Einladung erneut senden"
-                      className={`inline-flex h-8 w-8 items-center justify-center rounded-md focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 ${
-                        resendingInvitationEmail === null
-                          ? "bg-blue-100 text-blue-800 hover:bg-blue-200"
-                          : "bg-gray-100 text-muted cursor-not-allowed"
-                      }`}
+                      className="btn-outline btn-compact"
                     >
-                      <MailIcon className="h-4 w-4" />
+                      Einladung erneut senden
                     </button>
                   )}
                   <button
                     onClick={() => onEdit(user)}
                     disabled={!canEdit}
                     aria-label={`Benutzer bearbeiten: ${user.name}`}
-                    title={!canEdit ? "Der Site-Administrator kann nur vom Site-Administrator bearbeitet werden" : `Benutzer bearbeiten: ${user.name}`}
-                    className="btn-icon"
+                    title={!canEdit ? "Der Site-Administrator kann nur vom Site-Administrator bearbeitet werden" : undefined}
+                    className="btn-outline btn-compact"
                   >
-                    <PencilIcon className="h-4 w-4" />
+                    Bearbeiten
                   </button>
                   <button
                     onClick={() => onDelete(user.id)}
                     disabled={!canDelete}
                     aria-label={`Benutzer löschen: ${user.name}`}
-                    title={!canDelete ? "Benutzer kann nicht gelöscht werden" : `Benutzer löschen: ${user.name}`}
-                    className="btn-icon-danger"
+                    title={!canDelete ? "Benutzer kann nicht gelöscht werden" : undefined}
+                    className="btn-danger-outline btn-compact"
                   >
-                    <TrashIcon className="h-4 w-4" />
+                    Löschen
                   </button>
                 </div>
               )}
@@ -192,6 +189,7 @@ function UserList({
 export default function BenutzerverwaltungPage() {
   const { data: session, status } = useSession();
   const userManagement = useUserManagement();
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
   const { impersonationError, impersonatingUserId, canImpersonateUser, handleImpersonate } = useImpersonation();
   const canManage = session ? canManageAdminArea(session.user) : false;
   const canEditSiteAdministrator = session ? Permissions.isSiteAdministrator(session.user) : false;
@@ -219,51 +217,37 @@ export default function BenutzerverwaltungPage() {
   return (
     <main className="flex-1 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="mb-8">
-          <BackLink href="/admin/dashboard" className="text-base">
-            Zurück zum Dashboard
-          </BackLink>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">Benutzerverwaltung</h1>
-          <p className="text-base sm:text-base text-gray-600 mt-2">Verwalten Sie Benutzerkonten und senden Sie Einladungen</p>
-        </div>
+        <AdminPageHeader
+          title="Benutzerverwaltung"
+          subtitle="Verwalten Sie Benutzerkonten und senden Sie Einladungen."
+          action={
+            canManage && (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <button type="button" onClick={() => {
+                  userManagement.setInviteEmail("");
+                  setIsInviteOpen(true);
+                }} className="btn-outline w-full sm:w-auto">
+                  Mitglied einladen
+                </button>
+                <button type="button" onClick={userManagement.openCreateModal} className="btn-primary w-full sm:w-auto">
+                  Neuer Benutzer
+                </button>
+              </div>
+            )
+          }
+        />
 
         <AlertBox type="error" message={userManagement.error} className="mb-4" />
         <AlertBox type="error" message={impersonationError} className="mb-4" />
 
         <AlertBox type="success" message={userManagement.success} className="mb-4" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,2fr)] gap-6 lg:gap-8">
-          <div className="space-y-6">
-            {canManage && (
-              <>
-                <div className="card-compact">
-                  <h2 className="text-lg sm:text-xl font-semibold mb-4">Benutzer hinzufügen</h2>
-                  <p className="text-base text-gray-600 mb-4">
-                    Erstellen Sie neue Benutzerkonten oder bearbeiten Sie vorhandene.
-                  </p>
-                  <button
-                    onClick={userManagement.openCreateModal}
-                    className="w-full btn-primary py-2.5 sm:py-2 text-base sm:text-base touch-manipulation"
-                  >
-                    Neuen Benutzer erstellen
-                  </button>
-                </div>
-                <InviteForm
-                  email={userManagement.inviteEmail}
-                  setEmail={userManagement.setInviteEmail}
-                  onSubmit={userManagement.handleSendInvite}
-                  isSubmitting={userManagement.isSendingInvite}
-                  error={userManagement.inviteError}
-                />
-              </>
-            )}
-          </div>
           <div className="card-compact">
-            <h2 className="text-lg sm:text-xl font-semibold mb-4">Benutzerliste</h2>
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Benutzerliste</h2>
             {userManagement.users.length === 0 ? (
-              <div className="text-center py-12">
-                <UsersIcon className="mx-auto h-12 w-12 text-muted mb-4" />
-                <p className="text-gray-500 mb-4">Noch keine Benutzer vorhanden</p>
+              <div className="empty-state">
+                <UsersIcon className="empty-state-icon mx-auto h-12 w-12 mb-4" />
+                <p className="text-gray-500 text-base sm:text-lg font-medium mb-4">Noch keine Benutzer vorhanden</p>
                 {canManage && (
                   <button
                     onClick={userManagement.openCreateModal}
@@ -289,7 +273,28 @@ export default function BenutzerverwaltungPage() {
               />
             )}
           </div>
-        </div>
+
+        {canManage && (
+          <Modal
+            isOpen={isInviteOpen}
+            onClose={() => {
+              if (!userManagement.isSendingInvite) setIsInviteOpen(false);
+            }}
+            title="Mitglied einladen"
+            size="md"
+          >
+            <InviteForm
+              email={userManagement.inviteEmail}
+              setEmail={userManagement.setInviteEmail}
+              onSubmit={async (e) => {
+                if (await userManagement.handleSendInvite(e)) setIsInviteOpen(false);
+              }}
+              isSubmitting={userManagement.isSendingInvite}
+              error={userManagement.inviteError}
+              onCancel={() => setIsInviteOpen(false)}
+            />
+          </Modal>
+        )}
 
         {canManage && (
           <UserFormModal

@@ -13,6 +13,8 @@ import { formatDate } from "@/lib/date-utils";
 import { PollBadge, PollStatusBadge } from "@/components/poll-status-badge";
 import { siteUrl } from "@/lib/site-config";
 import type { Poll } from "@/types";
+import { BackLink } from "@/components/back-link";
+import { CalendarIcon } from "@/components/icons";
 
 // Event to notify navigation to refresh poll badge
 const POLL_VOTE_CHANGED_EVENT = "poll-vote-changed";
@@ -129,8 +131,13 @@ export default function PollDetailPage() {
 
   if (!poll) {
     return (
-      <main className="flex flex-1 items-center justify-center">
-        <div className="text-gray-600">Umfrage nicht gefunden</div>
+      <main className="flex-1 bg-gray-50">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="card">
+            <AlertBox type="error" message="Umfrage nicht gefunden" className="mb-4" />
+            <BackLink href="/umfragen">Zurück zur Umfragen-Übersicht</BackLink>
+          </div>
+        </div>
       </main>
     );
   }
@@ -145,7 +152,10 @@ export default function PollDetailPage() {
   return (
     <main className="flex-1 bg-gray-50">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="mb-6">
+        <BackLink href="/umfragen" className="text-base">
+          Zurück zur Umfragen-Übersicht
+        </BackLink>
+        <div className="mt-4 mb-6">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{poll.title}</h1>
           {poll.description && (
             <p className="text-gray-600 mt-2">{poll.description}</p>
@@ -156,7 +166,7 @@ export default function PollDetailPage() {
               className="block rounded-lg border border-brand-blue-200 bg-brand-blue-50 px-4 py-3 hover:bg-brand-blue-100 transition-colors mt-3"
             >
               <div className="flex items-start gap-2">
-                <span className="shrink-0 mt-0.5">📅</span>
+                <CalendarIcon className="h-5 w-5 shrink-0 text-brand-blue-700" />
                 <div>
                   <p className="text-sm font-semibold text-brand-blue-900">Verknüpfter Termin</p>
                   <p className="text-sm text-brand-blue-800 mt-1">
@@ -245,7 +255,7 @@ export default function PollDetailPage() {
           </div>
 
           {isLive && (
-            <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t">
+            <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t border-gray-200">
               <LoadingButton
                 type="button"
                 onClick={() => void handleVote()}
@@ -263,7 +273,7 @@ export default function PollDetailPage() {
                   loading={isWithdrawing}
                   disabled={isVoting || isWithdrawing}
                   loadingText="Wird zurückgezogen…"
-                  className="btn-outline border-red-300 text-red-700 hover:bg-red-50"
+                  className="btn-danger-outline"
                 >
                   Stimme zurückziehen
                 </LoadingButton>

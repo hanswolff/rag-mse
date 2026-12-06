@@ -9,6 +9,7 @@ import { formatDateUtc } from "@/lib/dates";
 import { API_ROUTES } from "@/lib/api-routes";
 import { VisibilityBadge } from "@/components/visibility-badge";
 import type { AusschreibungItem } from "@/types";
+import { EmptyNewsIllustration } from "@/components/empty-illustrations";
 
 function getFileUrl(id: string, download: boolean): string {
   const suffix = download ? "?download=true" : "";
@@ -81,6 +82,7 @@ export function AusschreibungenList({
       <section>
         {current.length === 0 ? (
           <div className="card empty-state">
+            <EmptyNewsIllustration className="empty-state-icon" />
             <p className="text-gray-500 text-base sm:text-lg font-medium">Derzeit keine aktuellen Ausschreibungen</p>
           </div>
         ) : (

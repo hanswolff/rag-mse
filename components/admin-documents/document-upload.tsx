@@ -11,9 +11,10 @@ type DocumentUploadProps = {
   upload: DocumentUploadState;
   directories: DocumentDirectoryItem[];
   maxUploadMb: number;
+  onCancel: () => void;
 };
 
-export function DocumentUpload({ upload, directories, maxUploadMb }: DocumentUploadProps): ReactNode {
+export function DocumentUpload({ upload, directories, maxUploadMb, onCancel }: DocumentUploadProps): ReactNode {
   const {
     selectedFile,
     displayName,
@@ -36,10 +37,8 @@ export function DocumentUpload({ upload, directories, maxUploadMb }: DocumentUpl
   } = upload;
 
   return (
-    <section className="card-compact mb-6">
-      <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Neues Dokument hochladen</h2>
-      <form onSubmit={handleUpload} className="space-y-4">
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] gap-4">
+    <form onSubmit={handleUpload} className="space-y-4">
+        <div className="space-y-4">
           <div>
             <label htmlFor="document-file" className="form-label">Datei</label>
             <label
@@ -95,22 +94,6 @@ export function DocumentUpload({ upload, directories, maxUploadMb }: DocumentUpl
               </select>
             </div>
 
-            <div>
-              <button type="submit" className="w-full btn-primary px-4 py-2 text-base" disabled={isUploading}>
-                {isUploading ? "Wird hochgeladen…" : "Dokument hochladen"}
-              </button>
-              {isUploading && (
-                <div className="w-full mt-3">
-                  <div className="w-full bg-gray-200 rounded-full h-2.5">
-                    <div
-                      className="bg-brand-red-600 h-2.5 rounded-full transition-all"
-                      style={{ width: `${uploadProgress}%` }}
-                    />
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">Upload-Fortschritt: {uploadProgress}%</p>
-                </div>
-              )}
-            </div>
           </div>
         </div>
 
@@ -142,7 +125,26 @@ export function DocumentUpload({ upload, directories, maxUploadMb }: DocumentUpl
             />
           </div>
         </details>
-      </form>
-    </section>
+        {isUploading && (
+          <div>
+            <div className="w-full bg-gray-200 rounded-full h-2.5">
+              <div
+                className="bg-brand-red-600 h-2.5 rounded-full transition-all"
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
+            <p className="text-sm text-gray-600 mt-1">Upload-Fortschritt: {uploadProgress}%</p>
+          </div>
+        )}
+
+        <div className="modal-actions">
+          <button type="button" className="btn-outline" onClick={onCancel} disabled={isUploading}>
+            Abbrechen
+          </button>
+          <button type="submit" className="btn-primary" disabled={isUploading}>
+            {isUploading ? "Wird hochgeladen…" : "Dokument hochladen"}
+          </button>
+        </div>
+    </form>
   );
 }

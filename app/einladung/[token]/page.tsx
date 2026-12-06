@@ -12,6 +12,7 @@ import { useCrossFieldValidation } from "@/lib/use-cross-field-validation";
 import { mapServerErrorToField, PROFILE_FIELD_KEYWORDS } from "@/lib/server-error-mapper";
 import { resetPasswordFormSchema } from "@/lib/validation-schema";
 import { AlertBox } from "@/components/alert-box";
+import { LoadingScreen } from "@/components/loading-screen";
 
 interface InvitationStatus {
   email: string;
@@ -219,9 +220,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
 
   if (isLoading) {
     return (
-      <main className="flex flex-1 items-center justify-center">
-        <div className="text-gray-600">Einladung wird geladen…</div>
-      </main>
+      <LoadingScreen message="Einladung wird geladen…" />
     );
   }
 
@@ -229,10 +228,12 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
     <main className="flex-1 bg-gray-50">
       <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 lg:py-10">
         <div className="card">
-          <h1 className="text-2xl font-bold text-brand-blue-900">Einladung annehmen</h1>
-          <p className="text-brand-blue-800 mt-2">
-            Erstellen Sie Ihr Mitgliedskonto, um Zugriff auf Termine und News zu erhalten.
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">Einladung annehmen</h1>
+          {!fatalError && (
+            <p className="text-gray-700 mt-2">
+              Erstellen Sie Ihr Mitgliedskonto, um Zugriff auf Termine und News zu erhalten.
+            </p>
+          )}
 
           <AlertBox type="error" message={fatalError} className="mt-4" />
 

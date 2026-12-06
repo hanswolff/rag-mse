@@ -2,7 +2,8 @@
 
 import { FormEvent, ReactNode } from "react";
 import { AlertBox } from "@/components/alert-box";
-import { BackLink } from "@/components/back-link";
+import { AdminPageHeader } from "@/components/admin-page-header";
+import { pluralize } from "@/lib/pluralization";
 import { Pagination } from "@/components/pagination";
 import { SortableTableHeader } from "@/components/sortable-table-header";
 import { TableSortDirection } from "@/lib/use-table-sorting";
@@ -68,13 +69,7 @@ export function AdminListShell<TSortField extends string>({
   return (
     <main className="flex-1 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="mb-8">
-          <BackLink href="/admin/dashboard" className="text-base">
-            Zurück zum Dashboard
-          </BackLink>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">{title}</h1>
-          <p className="text-base text-gray-600 mt-2">{subtitle}</p>
-        </div>
+        <AdminPageHeader title={title} subtitle={subtitle} />
 
         {aboveList}
 
@@ -86,7 +81,7 @@ export function AdminListShell<TSortField extends string>({
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-4">
             <div>
               <h2 className="text-lg sm:text-xl font-semibold text-gray-900">{listTitle}</h2>
-              <p className="text-base text-gray-600 mt-1">{total} Einträge</p>
+              <p className="text-base text-gray-600 mt-1">{total} {pluralize(total, "Eintrag", "Einträge")}</p>
             </div>
             <form onSubmit={onSubmitSearch} className="flex flex-col sm:flex-row w-full md:w-auto gap-2">
               <input

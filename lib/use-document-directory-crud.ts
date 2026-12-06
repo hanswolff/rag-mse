@@ -121,7 +121,7 @@ export function useDocumentDirectoryCrud({
 
   const deleteDirectory = async (directory: DocumentDirectoryItem) => {
     if (!await confirm({
-      message: `Soll das Verzeichnis "${directory.name}" wirklich gelöscht werden?`,
+      message: `Soll das Verzeichnis „${directory.name}“ wirklich gelöscht werden?`,
       confirmLabel: "Löschen",
       variant: "danger",
     })) return;

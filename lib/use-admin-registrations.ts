@@ -1,7 +1,6 @@
-import { FormEvent, useState, useEffect, useCallback } from "react";
+import { FormEvent, useState, useEffect, useCallback, useRef } from "react";
 import { GuestRegistrationSource, GuestRegistrationStatus, VoteType } from "@prisma/client";
 import type { Vote, EditableRegistration } from "@/components/voting-results";
-import type { EventWithVotes } from "@/lib/use-event-detail";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { GUEST_REGISTRATIONS_CHANGED_EVENT } from "@/lib/guest-registration-labels";
 import type { ReviewableGuestRegistration } from "@/lib/use-guest-registration-review";
@@ -26,8 +25,7 @@ interface AdminRegistrations {
 
 interface UseAdminRegistrationsParams {
   eventId: string;
-  event: EventWithVotes | null;
-  fetchEvent: (id: string) => Promise<void>;
+  onRegistrationsChanged: () => Promise<unknown> | void;
   isAdminUser: boolean;
   canRead?: boolean;
 }
@@ -38,8 +36,7 @@ interface UseAdminRegistrationsParams {
  */
 export function useAdminRegistrations({
   eventId,
-  event,
-  fetchEvent,
+  onRegistrationsChanged,
   isAdminUser,
   canRead = isAdminUser,
 }: UseAdminRegistrationsParams) {
@@ -55,7 +52,11 @@ export function useAdminRegistrations({
   const [guestName, setGuestName] = useState("");
   const [actionKey, setActionKey] = useState<string | null>(null);
 
-  const fetchRegistrations = useCallback(async (id: string) => {
+  const fetchRequestIdRef = useRef(0);
+
+  const fetchRegistrations = useCallback(async (id: string): Promise<boolean> => {
+    const requestId = ++fetchRequestIdRef.current;
+    const isStale = () => requestId !== fetchRequestIdRef.current;
     setIsLoading(true);
     try {
       const response = await fetch(`/api/admin/events/${id}/registrations`, { cache: "no-store" });
@@ -65,12 +66,20 @@ export function useAdminRegistrations({
         throw new Error(json.error || "Fehler beim Laden der Anmeldungen");
       }
 
-      setRegistrations(json);
-      setError("");
+      if (!isStale()) {
+        setRegistrations(json);
+        setError("");
+      }
+      return true;
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Ein Fehler ist aufgetreten");
+      if (!isStale()) {
+        setError(err instanceof Error ? err.message : "Ein Fehler ist aufgetreten");
+      }
+      return false;
     } finally {
-      setIsLoading(false);
+      if (!isStale()) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
@@ -105,8 +114,6 @@ export function useAdminRegistrations({
   }
 
   async function addRegistration() {
-    if (!event) return;
-
     if (addMode === "member" && !selectedMemberId) {
       setError("Bitte ein Mitglied auswählen.");
       return;
@@ -122,7 +129,7 @@ export function useAdminRegistrations({
     setSuccess("");
 
     try {
-      const response = await fetch(`/api/admin/events/${event.id}/registrations`, {
+      const response = await fetch(`/api/admin/events/${eventId}/registrations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
@@ -137,11 +144,11 @@ export function useAdminRegistrations({
         throw new Error(json.error || "Fehler beim Speichern");
       }
 
-      await Promise.all([fetchEvent(event.id), fetchRegistrations(event.id)]);
-      setSuccess(
-        addMode === "member" ? "Mitgliedsanmeldung gespeichert" : "Gast gespeichert"
-      );
+      const [, refreshed] = await Promise.all([onRegistrationsChanged(), fetchRegistrations(eventId)]);
       closeAddModal();
+      if (refreshed) {
+        setSuccess(addMode === "member" ? "Mitgliedsanmeldung gespeichert" : "Gast gespeichert");
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Ein Fehler ist aufgetreten");
     } finally {
@@ -155,14 +162,12 @@ export function useAdminRegistrations({
   }
 
   async function deleteRegistration(registration: EditableRegistration, voteId: string) {
-    if (!event) return;
-
     const confirmationMessage =
       registration.type === "member"
-        ? `Teilnahmeanmeldung von "${registration.name}" wirklich entfernen?`
+        ? `Teilnahmeanmeldung von „${registration.name}“ wirklich entfernen?`
         : registration.selfRegistered
-          ? `Gastanmeldung "${registration.name}" wirklich entfernen? Der Gast wird nicht benachrichtigt.`
-          : `Gast "${registration.name}" wirklich entfernen?`;
+          ? `Gastanmeldung „${registration.name}“ wirklich entfernen? Der Gast wird nicht benachrichtigt.`
+          : `Gast „${registration.name}“ wirklich entfernen?`;
 
     if (!await confirm({
       message: confirmationMessage,
@@ -177,7 +182,7 @@ export function useAdminRegistrations({
     try {
       const response = registration.type === "guest" && registration.selfRegistered
         ? await fetch(`/api/admin/gastanmeldungen/${registration.id}`, { method: "DELETE" })
-        : await fetch(`/api/admin/events/${event.id}/registrations`, {
+        : await fetch(`/api/admin/events/${eventId}/registrations`, {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(
@@ -192,10 +197,11 @@ export function useAdminRegistrations({
         throw new Error(json.error || "Fehler beim Löschen");
       }
 
-      await Promise.all([fetchEvent(event.id), fetchRegistrations(event.id)]);
+      const [, refreshed] = await Promise.all([onRegistrationsChanged(), fetchRegistrations(eventId)]);
       if (registration.type === "guest" && registration.selfRegistered) {
         window.dispatchEvent(new Event(GUEST_REGISTRATIONS_CHANGED_EVENT));
       }
+      if (!refreshed) return;
       setSuccess(
         registration.type === "member"
           ? "Mitgliedsanmeldung entfernt"
@@ -292,3 +298,5 @@ export function useAdminRegistrations({
     refresh: useCallback(() => fetchRegistrations(eventId), [fetchRegistrations, eventId]),
   };
 }
+
+export type AdminRegistrationsState = ReturnType<typeof useAdminRegistrations>;

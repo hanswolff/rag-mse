@@ -7,14 +7,12 @@ import { VotingResults } from "@/components/voting-results";
 import { EventMap } from "@/components/event-map";
 import { EventFormModal } from "@/components/event-form-modal";
 import { canAccessAdminArea, canManageAdminArea } from "@/lib/role-utils";
-import { VOTE_OPTIONS } from "@/lib/vote-utils";
 import { VoteButtonGroup } from "@/components/vote-button-group";
 import { BackLink } from "@/components/back-link";
 import { ExternalLinkIcon } from "@/components/icons";
-import { LoadingButton } from "@/components/loading-button";
 import { useEventManagement } from "@/lib/use-event-management";
 import { formatEventDescriptionForDisplay } from "@/lib/event-description";
-import { Modal } from "@/components/modal";
+import { RegistrationAddModal } from "@/components/registration-add-modal";
 import { AlertBox } from "@/components/alert-box";
 import { useEventDetail } from "@/lib/use-event-detail";
 import { useAttendanceVote } from "@/lib/use-attendance-vote";
@@ -52,10 +50,10 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     loginUrl,
   } = useEventDetail(id);
 
+  const refreshEvent = useCallback(() => fetchEvent(id), [fetchEvent, id]);
   const adminRegistrations = useAdminRegistrations({
     eventId: id,
-    event,
-    fetchEvent,
+    onRegistrationsChanged: refreshEvent,
     isAdminUser,
     canRead: canReadAdmin,
   });
@@ -108,8 +106,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         {isLoading ? (
           <div className="text-gray-600 text-center py-8">Laden…</div>
         ) : error ? (
-          <div className="card text-center">
-            <p className="text-red-600 mb-4">{error}</p>
+          <div className="card">
+            <AlertBox type="error" message={error} className="mb-4" />
             <BackLink href="/termine">
               Zurück zur Termin-Übersicht
             </BackLink>
@@ -137,7 +135,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   </div>
                   <p className="text-lg text-gray-600">
                     {event.title && `${formatDate(event.date)}, `}
-                    {formatTime(event.timeFrom)} - {formatTime(event.timeTo)}
+                    {formatTime(event.timeFrom)} – {formatTime(event.timeTo)}
                   </p>
                 </div>
 
@@ -347,92 +345,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         <AlertBox type="success" message={adminRegistrations.success} className="fixed bottom-4 left-4 shadow-lg z-40" />
       )}
 
-      <Modal
-        isOpen={adminRegistrations.isAddModalOpen}
-        onClose={adminRegistrations.closeAddModal}
-        title={`Anmeldung hinzufügen (${VOTE_OPTIONS.find((option) => option.value === adminRegistrations.addVote)?.label ?? "Ja"})`}
-        size="lg"
-      >
-        <form onSubmit={adminRegistrations.handleSubmitAdd} className="space-y-5">
-          <AlertBox type="error" message={adminRegistrations.error} />
-          <div className="flex flex-wrap gap-5">
-            <label className="inline-flex items-center gap-2.5 text-base text-gray-800">
-              <input
-                type="radio"
-                name="registration-mode"
-                value="member"
-                checked={adminRegistrations.addMode === "member"}
-                onChange={() => adminRegistrations.setAddMode("member")}
-                className="h-4 w-4 accent-brand-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600/30"
-              />
-              Mitglied
-            </label>
-            <label className="inline-flex items-center gap-2.5 text-base text-gray-800">
-              <input
-                type="radio"
-                name="registration-mode"
-                value="guest"
-                checked={adminRegistrations.addMode === "guest"}
-                onChange={() => adminRegistrations.setAddMode("guest")}
-                className="h-4 w-4 accent-brand-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-600/30"
-              />
-              Gast
-            </label>
-          </div>
-
-          {adminRegistrations.addMode === "member" ? (
-            <div>
-              <label htmlFor="member-select" className="form-label">
-                Nicht angemeldetes Mitglied
-              </label>
-              <select
-                id="member-select"
-                value={adminRegistrations.selectedMemberId}
-                onChange={(e) => adminRegistrations.setSelectedMemberId(e.target.value)}
-                className="form-select"
-              >
-                <option value="">Bitte auswählen</option>
-                {adminRegistrations.unregisteredMembers.map((member) => (
-                  <option key={member.userId} value={member.userId}>
-                    {member.name}
-                  </option>
-                ))}
-              </select>
-              {adminRegistrations.unregisteredMembers.length === 0 && (
-                <p className="text-sm text-gray-500 mt-2">Es sind keine weiteren Mitglieder ohne Anmeldung verfügbar.</p>
-              )}
-            </div>
-          ) : (
-            <div>
-              <label htmlFor="guest-name" className="form-label">
-                Gastname
-              </label>
-              <input
-                id="guest-name"
-                type="text"
-                value={adminRegistrations.guestName}
-                onChange={(e) => adminRegistrations.setGuestName(e.target.value)}
-                className="form-input"
-                placeholder="Name des Gasts"
-              />
-            </div>
-          )}
-
-          <div className="flex justify-end gap-2 pt-1">
-            <button type="button" onClick={adminRegistrations.closeAddModal} className="btn-outline">
-              Abbrechen
-            </button>
-            <LoadingButton
-              type="submit"
-              loading={adminRegistrations.actionKey === "create-registration"}
-              loadingText="Speichern"
-              className="btn-primary"
-            >
-              Hinzufügen
-            </LoadingButton>
-          </div>
-        </form>
-      </Modal>
+      <RegistrationAddModal registrations={adminRegistrations} />
 
       {isAdminUser && <GuestRejectionDialog review={guestReview} />}
 

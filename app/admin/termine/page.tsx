@@ -16,9 +16,11 @@ import { EventFormModal } from "@/components/event-form-modal";
 import { EventDeleteDialog } from "@/components/event-delete-dialog";
 import { LoadingButton } from "@/components/loading-button";
 import { LoadingScreen } from "@/components/loading-screen";
-import { BackLink } from "@/components/back-link";
+import { AdminPageHeader } from "@/components/admin-page-header";
 import { Pagination } from "@/components/pagination";
-import { CalendarIcon } from "@/components/icons";
+import { ChevronDownIcon } from "@/components/icons";
+import { EmptyCalendarIllustration } from "@/components/empty-illustrations";
+import { AdminEventRegistrations } from "@/components/admin-event-registrations";
 import type { Event } from "@/types";
 import { AlertBox } from "@/components/alert-box";
 
@@ -30,6 +32,9 @@ function EventList({
   onPublish,
   publishingEventId,
   canManage,
+  expandedIds,
+  onToggleRegistrations,
+  onRegistrationsChanged,
 }: {
   events: Event[];
   onEdit: (e: Event) => void;
@@ -38,6 +43,9 @@ function EventList({
   onPublish: (id: string) => void;
   publishingEventId: string | null;
   canManage: boolean;
+  expandedIds: ReadonlySet<string>;
+  onToggleRegistrations: (eventId: string) => void;
+  onRegistrationsChanged: () => Promise<void> | void;
 }) {
   // Ohne voteCounts steht nur die Gesamtzahl der Mitglieder-Anmeldungen zur Verfügung —
   // die taugt nicht als Belegung, weil sie Nein/Vielleicht mitzählt und Gäste auslässt.
@@ -63,9 +71,9 @@ function EventList({
 
   if (events.length === 0) {
     return (
-      <div className="text-center py-12">
-        <CalendarIcon className="mx-auto h-12 w-12 text-muted mb-4" />
-        <p className="text-gray-500 mb-4">Noch keine Termine vorhanden</p>
+      <div className="empty-state">
+        <EmptyCalendarIllustration className="empty-state-icon" />
+        <p className="text-gray-500 text-base sm:text-lg font-medium">Noch keine Termine vorhanden</p>
       </div>
     );
   }
@@ -73,22 +81,36 @@ function EventList({
     <div className="space-y-3">
       {events.map((event) => (
         <div key={event.id} className="border border-gray-200 rounded-md p-4">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h3 className="font-medium text-gray-900">{event.title || event.locationDisplay || event.location}</h3>
+                <h3 className="font-semibold text-gray-900">{event.title || event.locationDisplay || event.location}</h3>
                 <EventTypeBadge type={event.type} />
                 <VisibilityBadge visibility={event.visibility} />
               </div>
               <p className="text-base text-gray-600 mt-1">
-                {formatDate(event.date)} {formatTime(event.timeFrom)} - {formatTime(event.timeTo)}
+                {formatDate(event.date)} {formatTime(event.timeFrom)} – {formatTime(event.timeTo)}
                 {event.title && `, ${event.locationDisplay || event.location}`}
               </p>
               <p className="text-base text-gray-500 mt-1">{getEventDescriptionPreview(event.description, 220)}</p>
-              <p className="text-base text-muted mt-2">
-                Anmeldungen: {getEventRegistrationCountLabel(event)}
-                {event.pendingGuestCount ? ` · ${formatPendingGuests(event.pendingGuestCount)}` : null}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="text-base text-muted">
+                  Anmeldungen: {getEventRegistrationCountLabel(event)}
+                  {event.pendingGuestCount ? ` · ${formatPendingGuests(event.pendingGuestCount)}` : null}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onToggleRegistrations(event.id)}
+                  aria-expanded={expandedIds.has(event.id)}
+                  aria-controls={expandedIds.has(event.id) ? `anmeldungen-${event.id}` : undefined}
+                  className="disclosure-toggle"
+                >
+                  {expandedIds.has(event.id) ? "Anmeldungen ausblenden" : "Anmeldungen anzeigen"}
+                  <ChevronDownIcon
+                    className={`h-4 w-4 transition-transform motion-reduce:transition-none ${expandedIds.has(event.id) ? "rotate-180" : ""}`}
+                  />
+                </button>
+              </div>
               <AlertBox
                 type="warning"
                 className="mt-2"
@@ -103,13 +125,13 @@ function EventList({
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-end gap-2 sm:ml-4">
                 <button
                   onClick={() => onEdit(event)}
-                  className="px-3 py-2 sm:py-1 text-base bg-brand-blue-50 text-brand-blue-800 rounded hover:bg-brand-blue-100 focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 touch-manipulation"
+                  className="btn-outline btn-compact"
                 >
                   Bearbeiten
                 </button>
                 <button
                   onClick={() => onUseTemplate(event)}
-                  className="btn-outline px-3 py-2 sm:py-1 text-base touch-manipulation"
+                  className="btn-outline btn-compact"
                 >
                   Als Vorlage verwenden
                 </button>
@@ -118,18 +140,28 @@ function EventList({
                     onClick={() => onPublish(event.id)}
                     loading={publishingEventId === event.id}
                     loadingText="Veröffentlichen"
-                    className="px-3 py-2 sm:py-1 text-base bg-green-100 text-green-700 rounded hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-green-500 touch-manipulation disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-primary btn-compact"
                   >
                     Veröffentlichen
                   </LoadingButton>
                 )}
                 <button
                   onClick={() => onDelete(event)}
-                  className="px-3 py-2 sm:py-1 text-base bg-red-100 text-red-700 rounded hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 touch-manipulation"
+                  className="btn-danger-outline btn-compact"
                 >
                   Löschen
                 </button>
               </div>
+            )}
+            {expandedIds.has(event.id) && (
+              <AdminEventRegistrations
+                id={`anmeldungen-${event.id}`}
+                eventId={event.id}
+                canManage={canManage}
+                onChanged={onRegistrationsChanged}
+                className="basis-full sm:mt-1"
+                label={`Anmeldungen: ${event.title || event.locationDisplay || event.location}`}
+              />
             )}
           </div>
         </div>
@@ -144,6 +176,7 @@ export default function TerminePage() {
   const canManage = session ? canManageAdminArea(session.user) : false;
   const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [focusHeadingAfterDelete, setFocusHeadingAfterDelete] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isListLoading = status === "loading" || eventManagement.isLoading;
@@ -154,6 +187,14 @@ export default function TerminePage() {
       setFocusHeadingAfterDelete(false);
     }
   }, [focusHeadingAfterDelete, isListLoading, eventToDelete]);
+
+  const toggleRegistrations = (eventId: string) => {
+    setExpandedIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(eventId)) next.add(eventId);
+      return next;
+    });
+  };
 
   const confirmDelete = async (notifyGuests: boolean) => {
     if (!eventToDelete) return;
@@ -170,21 +211,18 @@ export default function TerminePage() {
   return (
     <main className="flex-1 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="mb-8">
-          <BackLink href="/admin/dashboard" className="text-base">
-            Zurück zum Dashboard
-          </BackLink>
-          <h1 ref={headingRef} tabIndex={-1} className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4 focus:outline-none">Termine verwalten</h1>
-          <p className="text-base sm:text-base text-gray-600 mt-2">Erstellen, bearbeiten und verwalten Sie Trainingstermine und Wettkämpfe</p>
-          {canManage && (
-            <button
-              onClick={eventManagement.openCreateModal}
-              className="mt-4 btn-primary py-2.5 sm:py-2 px-6 text-base sm:text-base touch-manipulation"
-            >
-              Neuen Termin erstellen
-            </button>
-          )}
-        </div>
+        <AdminPageHeader
+          title="Termine verwalten"
+          subtitle="Erstellen, bearbeiten und verwalten Sie Trainingstermine und Wettkämpfe."
+          headingRef={headingRef}
+          action={
+            canManage && (
+              <button type="button" onClick={eventManagement.openCreateModal} className="btn-primary w-full sm:w-auto">
+                Neuer Termin
+              </button>
+            )
+          }
+        />
 
         <AlertBox type="error" message={eventManagement.error} className="mb-4" />
 
@@ -192,7 +230,7 @@ export default function TerminePage() {
 
         <section className="card-compact">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
-            <h2 className="text-lg sm:text-xl font-semibold">Terminliste</h2>
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Terminliste</h2>
             <p className="text-base text-gray-600">{eventManagement.totalEvents} {pluralize(eventManagement.totalEvents, "Termin", "Termine")} gesamt</p>
           </div>
           <EventList
@@ -203,6 +241,9 @@ export default function TerminePage() {
             onPublish={eventManagement.handlePublishEvent}
             publishingEventId={eventManagement.publishingEventId}
             canManage={canManage}
+            expandedIds={expandedIds}
+            onToggleRegistrations={toggleRegistrations}
+            onRegistrationsChanged={eventManagement.refreshEvents}
           />
           <Pagination
             currentPage={eventManagement.currentPage}

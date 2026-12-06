@@ -8,7 +8,7 @@ export default function AdminDocumentsPage() {
       area="ADMIN"
       title="Admin-Dokumente verwalten"
       listTitle="Admin-Dokumente"
-      description="Admin-Dokumente hochladen, durchsuchen, ansehen und verwalten"
+      description="Admin-Dokumente hochladen, durchsuchen, ansehen und verwalten."
     />
   );
 }

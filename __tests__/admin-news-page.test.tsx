@@ -82,7 +82,7 @@ describe("NewsPage (Admin)", () => {
     it("should render page description", () => {
       render(<NewsPage />);
       expect(
-        screen.getByText("Veröffentlichen und verwalten Sie News und Ankündigungen")
+        screen.getByText("Veröffentlichen und verwalten Sie News und Ankündigungen.")
       ).toBeInTheDocument();
     });
 
@@ -98,12 +98,12 @@ describe("NewsPage (Admin)", () => {
 
     it("should render create button in header area", () => {
       render(<NewsPage />);
-      expect(screen.getByText("Neue News erstellen")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Neue News" })).toBeInTheDocument();
     });
 
     it("should render create news button", () => {
       render(<NewsPage />);
-      expect(screen.getByText("Neue News erstellen")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Neue News" })).toBeInTheDocument();
     });
   });
 
@@ -244,7 +244,7 @@ describe("NewsPage (Admin)", () => {
 
       render(<NewsPage />);
 
-      const createButton = screen.getByText("Neue News erstellen");
+      const createButton = screen.getByRole("button", { name: "Neue News" });
       await user.click(createButton);
 
       expect(defaultMockHook.openCreateModal).toHaveBeenCalledTimes(1);

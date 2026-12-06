@@ -48,8 +48,8 @@ export function CopyLinkButton({ url, label, className = "", compact = false, su
     ? "inline-flex min-w-0 max-w-full items-center gap-2 rounded-md border border-brand-red-200 bg-brand-red-50 px-2.5 py-1 text-sm text-brand-red-900"
     : "flex min-w-0 items-center gap-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm text-gray-700";
   const buttonClassName = compact
-    ? `btn-icon h-8 w-8 shrink-0 ${copied ? "!border-green-300 !bg-green-50 !text-green-700" : ""}`
-    : `btn-icon shrink-0 ${copied ? "!border-green-300 !bg-green-50 !text-green-700" : ""}`;
+    ? `btn-icon h-11 w-11 sm:h-8 sm:w-8 shrink-0 ${copied ? "!border-green-300 !bg-green-50 !text-green-700" : ""}`
+    : `btn-icon h-11 w-11 sm:h-8 sm:w-8 shrink-0 ${copied ? "!border-green-300 !bg-green-50 !text-green-700" : ""}`;
 
   return (
     <div className={containerClassName}>

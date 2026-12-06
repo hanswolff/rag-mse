@@ -217,8 +217,8 @@ interface EmptyRowProps {
 export const EmptyRow = memo(function EmptyRow({ colSpan, message }: EmptyRowProps) {
   return (
     <tr>
-      <td className="px-3 py-8 text-base text-gray-500 text-center" colSpan={colSpan}>
-        {message}
+      <td className="py-8 text-base text-gray-500" colSpan={colSpan}>
+        <p className="sticky left-0 w-[calc(100vw-4rem)] px-3 text-center sm:w-auto">{message}</p>
       </td>
     </tr>
   );

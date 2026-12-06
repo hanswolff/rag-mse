@@ -47,13 +47,13 @@ export function DesktopUserMenu({
     <div className="relative ml-2 sm:ml-4" ref={menuRef}>
       <button
         type="button"
-        className="btn-outline flex items-center gap-2 px-3 sm:px-4 py-2 text-base"
+        className="btn-outline flex items-center gap-2 whitespace-nowrap px-3 sm:px-4 py-2 text-base"
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
         <UserIcon className="w-4 h-4" />
-        <span className="hidden lg:inline">{userName}</span>
+        <span className="hidden xl:inline max-w-[10rem] truncate">{userName}</span>
       </button>
 
       {isOpen && (

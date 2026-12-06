@@ -27,7 +27,7 @@ export function GuestRegistrationStatusBadge({ status }: { status: GuestRegistra
 }
 
 function eventLabel(event: NonNullable<ReviewableGuestRegistration["event"]>): string {
-  const when = `${formatDate(event.date)}, ${formatTime(event.timeFrom)} - ${formatTime(event.timeTo)}`;
+  const when = `${formatDate(event.date)}, ${formatTime(event.timeFrom)} – ${formatTime(event.timeTo)}`;
   return event.title ? `${event.title} (${when})` : `${when}, ${event.location}`;
 }
 
@@ -67,7 +67,7 @@ function ReviewActions({ registration, review }: ReviewActionsProps) {
       )}
       <LoadingButton
         type="button"
-        className="btn-danger text-sm px-3 py-1.5"
+        className="btn-danger-outline text-sm px-3 py-1.5"
         loading={review.actionKey === `delete-${id}`}
         disabled={busy}
         onClick={() => void review.remove(registration)}
@@ -199,7 +199,7 @@ export function GuestRejectionDialog({ review }: { review: GuestRegistrationRevi
             {GUEST_REJECTION_REASON_HINT} Noch {remaining} Zeichen.
           </p>
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="modal-actions">
           <button type="button" className="btn-outline" onClick={rejection.close}>
             Abbrechen
           </button>

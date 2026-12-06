@@ -6,7 +6,7 @@ import { appName } from "@/lib/site-config";
 
 export default function DatenschutzPage() {
   return (
-    <main className="flex-1 bg-gray-100">
+    <main className="flex-1 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="card">
           <h1 className="text-2xl sm:text-3xl font-bold text-center mb-6 sm:mb-8 text-gray-900">Datenschutzerklärung</h1>

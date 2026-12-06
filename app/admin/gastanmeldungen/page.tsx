@@ -1,7 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { BackLink } from "@/components/back-link";
+import { AdminPageHeader } from "@/components/admin-page-header";
 import { AlertBox } from "@/components/alert-box";
 import { LoadingScreen } from "@/components/loading-screen";
 import { GuestRegistrationReviewList, GuestRejectionDialog } from "@/components/guest-registration-review";
@@ -34,15 +34,11 @@ export default function GuestRegistrationsAdminPage() {
 
   return (
     <main className="flex-1 bg-gray-50">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <BackLink href="/admin/dashboard" className="text-base">Zurück zum Dashboard</BackLink>
-
-        <div className="mt-4 mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gastanmeldungen</h1>
-          <p className="text-base text-gray-600 mt-1">
-            Gastanmeldungen zu Terminen prüfen. Der Gast erhält bei Zulassung und Ablehnung eine E-Mail.
-          </p>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <AdminPageHeader
+          title="Gastanmeldungen"
+          subtitle="Gastanmeldungen zu Terminen prüfen. Der Gast erhält bei Zulassung und Ablehnung eine E-Mail."
+        />
 
         <section className="card mb-6" aria-label="Filter">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">

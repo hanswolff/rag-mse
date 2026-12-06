@@ -69,13 +69,13 @@ export default function MemberDocumentsPage() {
 
   return (
     <main className="flex-1 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-8">
           <BackLink href="/" className="text-base">
             Zurück zur Startseite
           </BackLink>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">Dokumente für Mitglieder</h1>
-          <p className="text-base text-gray-600 mt-2">Dokumente für Mitglieder durchsuchen und ansehen</p>
+          <p className="text-base text-gray-600 mt-2">Dokumente für Mitglieder durchsuchen und ansehen.</p>
           {canOpenAdminMemberDocuments && (
             <div className="mt-4">
               <Link href="/admin/mitglied-dokumente" className="btn-primary px-4 py-2 text-base">
@@ -114,7 +114,7 @@ export default function MemberDocumentsPage() {
           {isSearchActive && (
             <div className="mb-4 flex flex-col gap-2 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-blue-900">
-                Suche aktiv: <span className="font-semibold">&quot;{searchQuery}&quot;</span>
+                Suche aktiv: <span className="font-semibold">„{searchQuery}“</span>
               </p>
               <button type="button" className="btn-outline px-3 py-2 text-sm" onClick={clearSearch}>
                 Suche zurücksetzen
@@ -159,7 +159,7 @@ export default function MemberDocumentsPage() {
                     />
                   ))
                 ) : isSearchActive ? (
-                  <EmptyRow colSpan={6} message={`Keine Suchergebnisse für "${searchQuery}" gefunden.`} />
+                  <EmptyRow colSpan={6} message={`Keine Suchergebnisse für „${searchQuery}“ gefunden.`} />
                 ) : selectedDirectory !== "root" ? (
                   <EmptyRow colSpan={6} message="Keine Dokumente gefunden." />
                 ) : selectedDirectory === "root" && directories.length === 0 ? (

@@ -78,7 +78,7 @@ export function DocumentList({
       {isSearchActive && (
         <div className="mb-4 flex flex-col gap-2 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-blue-900">
-            Suche aktiv: <span className="font-semibold">&quot;{searchQuery}&quot;</span>
+            Suche aktiv: <span className="font-semibold">„{searchQuery}“</span>
           </p>
           <button type="button" className="btn-outline px-3 py-2 text-sm" onClick={clearSearch}>
             Suche zurücksetzen
@@ -132,7 +132,7 @@ export function DocumentList({
                 />
               ))
             ) : isSearchActive ? (
-              <EmptyRow colSpan={6} message={`Keine Suchergebnisse für "${searchQuery}" gefunden.`} />
+              <EmptyRow colSpan={6} message={`Keine Suchergebnisse für „${searchQuery}“ gefunden.`} />
             ) : selectedDirectory !== "root" ? (
               <EmptyRow colSpan={6} message="Keine Dokumente gefunden." />
             ) : selectedDirectory === "root" && directories.length === 0 ? (

@@ -11,6 +11,7 @@ import { PasswordRequirements } from "@/components/password-requirements";
 import { ValidatedInput } from "@/components/validated-input";
 import { AlertBox } from "@/components/alert-box";
 import { AuthCardShell } from "@/components/auth-card-shell";
+import Link from "next/link";
 
 interface UseResetPasswordFormResult {
   password: string;
@@ -158,13 +159,13 @@ export default function ResetPasswordPage({ params }: { params: Promise<{ token:
         <AlertBox type="error" message={tokenError} className="mb-4 text-base" />
 
         <div className="mt-6 text-center text-base text-gray-600">
-          <a href="/passwort-vergessen" className="link-primary">
+          <Link href="/passwort-vergessen" className="link-primary">
             Neuen Link anfordern
-          </a>
+          </Link>
           {" · "}
-          <a href="/login" className="link-primary">
+          <Link href="/login" className="link-primary">
             Zum Login
-          </a>
+          </Link>
         </div>
       </AuthCardShell>
     );
@@ -240,9 +241,9 @@ export default function ResetPasswordPage({ params }: { params: Promise<{ token:
       </div>
 
       <div className="mt-6 text-center text-base text-gray-600">
-        <a href="/login" className="link-primary">
+        <Link href="/login" className="link-primary">
           Abbrechen und zum Login
-        </a>
+        </Link>
       </div>
     </AuthCardShell>
   );

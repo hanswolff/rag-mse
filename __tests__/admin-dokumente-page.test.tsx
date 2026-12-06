@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import AdminDocumentsPage from "@/app/admin/dokumente/page";
@@ -115,9 +115,11 @@ describe("AdminDocumentsPage", () => {
       expect(screen.getByText("Admin-Dokumente verwalten")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("Neues Dokument hochladen")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Dokument hochladen" })).toBeInTheDocument();
-    expect(screen.getByText("Datei hierhin ziehen oder anklicken")).toBeInTheDocument();
+    expect(screen.queryByText("Datei hierhin ziehen oder anklicken")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dokument hochladen" }));
+    const dialog = screen.getByRole("dialog", { name: "Dokument hochladen" });
+    expect(within(dialog).getByText("Datei hierhin ziehen oder anklicken")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Abbrechen" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Admin-Dokumente" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verzeichnis erstellen" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "/" })).toBeInTheDocument();
@@ -129,6 +131,7 @@ describe("AdminDocumentsPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Admin-Dokumente verwalten")).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole("button", { name: "Dokument hochladen" }));
 
     const input = screen.getByLabelText("Datei", { selector: "input" });
     const file = new File(["hello"], "neues-dokument.pdf", { type: "application/pdf" });
@@ -144,6 +147,7 @@ describe("AdminDocumentsPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Admin-Dokumente verwalten")).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole("button", { name: "Dokument hochladen" }));
 
     const invalidFile = new File(["hello"], "script.exe", { type: "application/x-msdownload" });
     const dropZone = screen.getByRole("button", { name: /Datei hierhin ziehen oder anklicken/i });
@@ -189,7 +193,7 @@ describe("AdminDocumentsPage", () => {
     });
 
     expect(screen.getByText('Suche aktiv:')).toBeInTheDocument();
-    expect(screen.getByText('"Max"')).toBeInTheDocument();
+    expect(screen.getByText('„Max“')).toBeInTheDocument();
     expect(screen.getByText("Max", { selector: "mark" })).toBeInTheDocument();
   });
 
@@ -227,7 +231,7 @@ describe("AdminDocumentsPage", () => {
     await user.click(screen.getByRole("button", { name: "Suchen" }));
 
     await waitFor(() => {
-      expect(screen.getByText('Keine Suchergebnisse für "ohnetreffer" gefunden.')).toBeInTheDocument();
+      expect(screen.getByText('Keine Suchergebnisse für „ohnetreffer“ gefunden.')).toBeInTheDocument();
     });
   });
 

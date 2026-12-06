@@ -73,6 +73,7 @@ export function GermanDatePicker({ id, value, onChange, onBlur, error, label, re
           locale={de}
           dateFormat="dd.MM.yyyy"
           placeholderText="TT.MM.JJJJ"
+          wrapperClassName="block w-full"
           className={`form-input w-full pl-10 ${showCheckmark ? 'pr-8 border-green-700 focus:border-green-700' : ''} ${error ? 'border-red-500' : ''}`}
           showPopperArrow={true}
           required={required}

@@ -24,7 +24,7 @@ const NAV_ITEMS = [
 const ACTIVE_CLASSES = "text-brand-red-700 border-brand-red-600";
 const INACTIVE_CLASSES = "text-brand-blue-900 hover:text-brand-red-700 border-transparent";
 const BASE_LINK_CLASSES =
-  "px-2 sm:px-3 py-2 font-semibold uppercase tracking-wide text-base sm:text-base border-b-2 transition-colors touch-manipulation";
+  "px-2 2xl:px-3 py-2 whitespace-nowrap font-semibold uppercase tracking-wide text-base border-b-2 transition-colors touch-manipulation";
 
 const MOBILE_LINK_CLASSES =
   "px-3 py-2 sm:py-2.5 rounded-md text-base font-semibold uppercase tracking-wide block transition-colors touch-manipulation";
@@ -107,7 +107,7 @@ export function Navigation() {
       )}
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-20">
-          <div className="flex items-center flex-shrink-0">
+          <div className="flex min-w-0 items-center xl:flex-shrink-0">
             <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
               <div className="relative w-9 h-9 sm:w-12 sm:h-12">
                 <Image
@@ -118,14 +118,14 @@ export function Navigation() {
                   priority
                 />
               </div>
-              <span className="text-base sm:text-lg font-bold leading-tight text-brand-blue-900 truncate max-w-[11rem] sm:max-w-none">
+              <span className="text-base sm:text-lg font-bold leading-tight text-brand-blue-900 truncate">
                 {appName}
               </span>
             </Link>
           </div>
 
-          <div className="hidden lg:block">
-            <div className="ml-6 sm:ml-10 flex items-center space-x-2 sm:space-x-4">
+          <div className="hidden xl:block">
+            <div className="ml-4 flex items-center space-x-1 2xl:ml-10 2xl:space-x-4">
               {NAV_ITEMS.map((item) => (
                 <Link key={item.href} href={item.href} className={getLinkClasses(item.href)}>
                   {item.label}
@@ -162,10 +162,10 @@ export function Navigation() {
             </div>
           </div>
 
-          <div className="-mr-2 flex lg:hidden">
+          <div className="-mr-2 flex xl:hidden">
             <button
               type="button"
-              className="inline-flex items-center justify-center p-2 rounded-md text-brand-blue-900 hover:text-brand-red-700 hover:bg-brand-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white focus:ring-brand-red-600/30 touch-manipulation"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-brand-blue-900 hover:text-brand-red-700 hover:bg-brand-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white focus:ring-brand-red-600/30 touch-manipulation"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-menu"
@@ -182,7 +182,7 @@ export function Navigation() {
         </div>
       </div>
 
-      <div id="mobile-menu" className={`${isMenuOpen ? "block" : "hidden"} lg:hidden`} data-testid="mobile-menu">
+      <div id="mobile-menu" className={`${isMenuOpen ? "block" : "hidden"} xl:hidden`} data-testid="mobile-menu">
         <div className="px-3 pt-1.5 pb-3 space-y-0.5 bg-white border-t border-brand-blue-100 max-h-[calc(100vh-3.5rem)] sm:max-h-[calc(100vh-5rem)] overflow-y-auto overscroll-contain">
           {NAV_ITEMS.map((item) => (
             <Link

@@ -74,7 +74,7 @@ describe("MemberDocumentsPage", () => {
     render(<MemberDocumentsPage />);
 
     expect(screen.getByText("Suche aktiv:")).toBeInTheDocument();
-    expect(screen.getByText('"ordnung"')).toBeInTheDocument();
+    expect(screen.getByText('„ordnung“')).toBeInTheDocument();
     expect(screen.queryByRole("cell", { name: "Anträge" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Herunterladen" })).toBeInTheDocument();
   });
@@ -90,7 +90,7 @@ describe("MemberDocumentsPage", () => {
 
     render(<MemberDocumentsPage />);
 
-    expect(screen.getByText('Keine Suchergebnisse für "keintreffer" gefunden.')).toBeInTheDocument();
+    expect(screen.getByText('Keine Suchergebnisse für „keintreffer“ gefunden.')).toBeInTheDocument();
   });
 
   it("triggers clearSearch when reset button is clicked", async () => {

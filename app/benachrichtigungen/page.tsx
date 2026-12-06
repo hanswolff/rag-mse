@@ -13,6 +13,7 @@ import { useProtectedPage } from "@/lib/use-protected-page";
 import { AlertBox } from "@/components/alert-box";
 import { apiFetch, DEFAULT_API_TIMEOUT_MS } from "@/lib/api-fetch";
 import type { NotificationSettings } from "@/types";
+import { BackLink } from "@/components/back-link";
 
 export default function NotificationsPage() {
   const { status } = useProtectedPage();
@@ -80,8 +81,11 @@ export default function NotificationsPage() {
     <main className="flex-1 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mt-4">Benachrichtigungen</h1>
-          <p className="text-gray-600 mt-2">
+          <BackLink href="/" className="text-base">
+            Zurück zur Startseite
+          </BackLink>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">Benachrichtigungen</h1>
+          <p className="text-base text-gray-600 mt-2">
             Stellen Sie ein, welche E-Mail-Benachrichtigungen Sie erhalten möchten.
           </p>
         </div>
@@ -99,7 +103,7 @@ export default function NotificationsPage() {
                 checked={settings.eventReminderEnabled}
                 onChange={(e) => setSettings((prev) => ({ ...prev, eventReminderEnabled: e.target.checked }))}
                 disabled={isSaving}
-                className="mt-1 h-5 w-5 rounded border-gray-300 text-brand-red-700 focus:ring-brand-red-600"
+                className="form-checkbox mt-1"
               />
               <div>
                 <label htmlFor="eventReminderEnabled" className="font-semibold text-gray-900">
@@ -114,7 +118,7 @@ export default function NotificationsPage() {
             <div>
               <label
                 htmlFor="eventReminderDaysBefore"
-                className={`form-label ${settings.eventReminderEnabled ? "text-black" : "text-muted"}`}
+                className={`form-label ${settings.eventReminderEnabled ? "" : "text-muted"}`}
               >
                 Erinnerung senden
               </label>
@@ -140,7 +144,7 @@ export default function NotificationsPage() {
                     </option>
                   ))}
                 </select>
-                <span className={settings.eventReminderEnabled ? "text-black" : "text-muted"}>
+                <span className={settings.eventReminderEnabled ? undefined : "text-muted"}>
                   Tag(e) vor dem Termin
                 </span>
               </div>
@@ -155,7 +159,7 @@ export default function NotificationsPage() {
                 checked={settings.pollNotificationEnabled}
                 onChange={(e) => setSettings((prev) => ({ ...prev, pollNotificationEnabled: e.target.checked }))}
                 disabled={isSaving}
-                className="mt-1 h-5 w-5 rounded border-gray-300 text-brand-red-700 focus:ring-brand-red-600"
+                className="form-checkbox mt-1"
               />
               <div>
                 <label htmlFor="pollNotificationEnabled" className="font-semibold text-gray-900">
@@ -171,7 +175,7 @@ export default function NotificationsPage() {
               type="submit"
               loading={isSaving}
               loadingText="Speichern…"
-              className="btn-primary"
+              className="btn-primary py-2.5 sm:py-2 touch-manipulation"
             >
               Speichern
             </LoadingButton>

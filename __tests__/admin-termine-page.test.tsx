@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import TerminePage from "../app/admin/termine/page";
+import { ConfirmDialogProvider } from "../components/confirm-dialog";
 
 jest.mock("next-auth/react", () => ({
   useSession: jest.fn(() => ({
@@ -80,6 +81,7 @@ describe("TerminePage (Admin)", () => {
     handlePageChange: mockHandlePageChange,
     openCreateModal: jest.fn(),
     closeModal: jest.fn(),
+    refreshEvents: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(() => {
@@ -101,7 +103,7 @@ describe("TerminePage (Admin)", () => {
     jest.mocked(useSession).mockReturnValue({ data: { user: { role: "AUDITOR" } }, status: "authenticated" } as ReturnType<typeof useSession>);
     render(<TerminePage />);
     expect(screen.queryByRole("button", { name: "Als Vorlage verwenden" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Neuen Termin erstellen" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Neuer Termin" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Bearbeiten" })).not.toBeInTheDocument();
   });
 
@@ -201,7 +203,7 @@ describe("TerminePage (Admin)", () => {
   it("renders create button before the event list heading", () => {
     render(<TerminePage />);
 
-    const createButton = screen.getByRole("button", { name: "Neuen Termin erstellen" });
+    const createButton = screen.getByRole("button", { name: "Neuer Termin" });
     const listHeading = screen.getByRole("heading", { name: "Terminliste", level: 2 });
 
     expect(createButton.compareDocumentPosition(listHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -313,5 +315,161 @@ describe("TerminePage (Admin)", () => {
     expect(screen.queryByText("Nur für Mitglieder")).not.toBeInTheDocument();
     expect(screen.queryByText("Verborgen")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Veröffentlichen" })).not.toBeInTheDocument();
+  });
+  describe("Anmeldungen aufklappen", () => {
+    const registrationsResponse = {
+      members: [
+        { userId: "u1", name: "Anna Beispiel", vote: "JA" },
+        { userId: "u2", name: "Bert Muster", vote: "NEIN" },
+        { userId: "u3", name: "Carla Ohne", vote: null },
+      ],
+      guests: [
+        {
+          id: "g1",
+          name: "Gerd Gast",
+          email: "gerd@example.org",
+          phone: null,
+          status: "APPROVED",
+          rejectionReason: null,
+          decidable: true,
+          createdAt: "2026-01-10T10:00:00.000Z",
+          confirmedAt: "2026-01-10T10:05:00.000Z",
+          decidedAt: "2026-01-11T09:00:00.000Z",
+          decidedByName: "Admin",
+          vote: "JA",
+          source: "SELF",
+        },
+      ],
+      pendingGuestCount: 0,
+      activeGuestCount: 1,
+    };
+    const mockFetch = jest.fn();
+    const originalFetch = global.fetch;
+
+    beforeEach(() => {
+      mockFetch.mockReset();
+      mockFetch.mockResolvedValue({ ok: true, json: async () => registrationsResponse });
+      global.fetch = mockFetch as unknown as typeof fetch;
+    });
+
+    afterAll(() => {
+      global.fetch = originalFetch;
+    });
+
+    function renderPage() {
+      render(
+        <ConfirmDialogProvider>
+          <TerminePage />
+        </ConfirmDialogProvider>
+      );
+    }
+
+    it("lädt die Anmeldungen erst beim Aufklappen und zeigt sie nach Ja/Nein/Vielleicht", async () => {
+      renderPage();
+      expect(mockFetch).not.toHaveBeenCalled();
+
+      const toggle = screen.getByRole("button", { name: "Anmeldungen anzeigen" });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await userEvent.click(toggle);
+
+      expect(await screen.findByText("Anna Beispiel")).toBeInTheDocument();
+      expect(mockFetch).toHaveBeenCalledWith("/api/admin/events/1/registrations", { cache: "no-store" });
+      expect(screen.getByRole("button", { name: "Anmeldungen ausblenden" })).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByText("Bert Muster")).toBeInTheDocument();
+      expect(screen.getByText("Gerd Gast (Gast)")).toBeInTheDocument();
+      expect(screen.queryByText("Carla Ohne")).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Gastanmeldungen" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Ja: Anmeldung hinzufügen" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Anna Beispiel: Anmeldung entfernen" })).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole("button", { name: "Anmeldungen ausblenden" }));
+      expect(screen.queryByText("Anna Beispiel")).not.toBeInTheDocument();
+    });
+
+    it("trägt ein Mitglied ein und aktualisiert danach die Terminliste", async () => {
+      const refreshEvents = jest.fn().mockResolvedValue(undefined);
+      jest.mocked(useEventManagement).mockReturnValue({ ...defaultHook, refreshEvents } as unknown as ReturnType<typeof useEventManagement>);
+      renderPage();
+
+      await userEvent.click(screen.getByRole("button", { name: "Anmeldungen anzeigen" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Vielleicht: Anmeldung hinzufügen" }));
+      const dialog = screen.getByRole("dialog");
+      await userEvent.selectOptions(within(dialog).getByLabelText("Nicht angemeldetes Mitglied"), "u3");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Hinzufügen" }));
+
+      await waitFor(() => expect(refreshEvents).toHaveBeenCalled());
+      expect(mockFetch).toHaveBeenCalledWith(
+        "/api/admin/events/1/registrations",
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({ type: "member", userId: "u3", vote: "VIELLEICHT" }),
+        })
+      );
+      expect(await screen.findByText("Mitgliedsanmeldung gespeichert")).toBeInTheDocument();
+    });
+
+    it("behält aufgeklappte Anmeldungen, wenn die Liste neu geladen wird", async () => {
+      const { rerender } = render(
+        <ConfirmDialogProvider>
+          <TerminePage />
+        </ConfirmDialogProvider>
+      );
+      await userEvent.click(screen.getByRole("button", { name: "Anmeldungen anzeigen" }));
+      expect(await screen.findByText("Anna Beispiel")).toBeInTheDocument();
+
+      jest.mocked(useEventManagement).mockReturnValue({ ...defaultHook, isLoading: true } as unknown as ReturnType<typeof useEventManagement>);
+      rerender(<ConfirmDialogProvider><TerminePage /></ConfirmDialogProvider>);
+      jest.mocked(useEventManagement).mockReturnValue(defaultHook as unknown as ReturnType<typeof useEventManagement>);
+      rerender(<ConfirmDialogProvider><TerminePage /></ConfirmDialogProvider>);
+
+      expect(screen.getByRole("button", { name: "Anmeldungen ausblenden" })).toHaveAttribute("aria-expanded", "true");
+      expect(await screen.findByText("Anna Beispiel")).toBeInTheDocument();
+    });
+
+    it("zeigt beim ersten Öffnen einen Ladehinweis statt eines Fehlers", async () => {
+      mockFetch.mockImplementation(() => new Promise(() => {}));
+      renderPage();
+
+      await userEvent.click(screen.getByRole("button", { name: "Anmeldungen anzeigen" }));
+
+      expect(screen.getByText("Anmeldungen werden geladen…")).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("meldet, wenn die Terminliste nach einer Änderung nicht aktualisiert werden konnte", async () => {
+      const refreshEvents = jest.fn().mockRejectedValue(new Error("Die Terminliste konnte nicht aktualisiert werden."));
+      jest.mocked(useEventManagement).mockReturnValue({ ...defaultHook, refreshEvents } as unknown as ReturnType<typeof useEventManagement>);
+      renderPage();
+
+      await userEvent.click(screen.getByRole("button", { name: "Anmeldungen anzeigen" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Ja: Anmeldung hinzufügen" }));
+      const dialog = screen.getByRole("dialog");
+      await userEvent.selectOptions(within(dialog).getByLabelText("Nicht angemeldetes Mitglied"), "u3");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Hinzufügen" }));
+
+      expect(await screen.findByText("Die Terminliste konnte nicht aktualisiert werden.")).toBeInTheDocument();
+      expect(screen.getByText("Mitgliedsanmeldung gespeichert")).toBeInTheDocument();
+    });
+
+    it("zeigt einem Prüfer die Anmeldungen nur lesend", async () => {
+      jest.mocked(useSession).mockReturnValue({ data: { user: { role: "AUDITOR" } }, status: "authenticated" } as ReturnType<typeof useSession>);
+      renderPage();
+
+      await userEvent.click(screen.getByRole("button", { name: "Anmeldungen anzeigen" }));
+
+      expect(await screen.findByText("Anna Beispiel")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Anmeldung hinzufügen/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Anmeldung entfernen/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Gerd Gast: löschen" })).not.toBeInTheDocument();
+    });
+
+    it("meldet einen Ladefehler im aufgeklappten Bereich", async () => {
+      mockFetch.mockResolvedValue({ ok: false, json: async () => ({ error: "Termin nicht gefunden" }) });
+      renderPage();
+
+      await userEvent.click(screen.getByRole("button", { name: "Anmeldungen anzeigen" }));
+
+      expect(await screen.findByText("Termin nicht gefunden")).toBeInTheDocument();
+    });
   });
 });

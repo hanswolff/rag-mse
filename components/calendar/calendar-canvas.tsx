@@ -179,6 +179,7 @@ export default function CalendarCanvas({
       eventDisplay="block"
       eventInteractive
       eventTimeFormat={EVENT_TIME_FORMAT}
+      defaultRangeSeparator=" – "
       slotLabelFormat={EVENT_TIME_FORMAT}
       nowIndicator
       events={events}

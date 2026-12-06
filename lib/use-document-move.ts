@@ -47,7 +47,7 @@ export function useDocumentMove({
 
       const directory = directories.find((item) => item.id === targetDirectoryId);
       const targetName = directory?.name || "Verzeichnis";
-      setSuccess(`Dokument wurde nach "${targetName}" verschoben.`);
+      setSuccess(`Dokument wurde nach „${targetName}“ verschoben.`);
       await reload();
     } catch (moveError: unknown) {
       setActionError(moveError instanceof Error ? moveError.message : "Dokument konnte nicht verschoben werden");

@@ -55,7 +55,7 @@ describe("AdminAusschreibungManager", () => {
     render(<AdminAusschreibungManager />);
 
     await waitFor(() => expect(screen.getByText("Landesmeisterschaft")).toBeInTheDocument());
-    expect(screen.getByText("Neue Ausschreibung anlegen")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Neue Ausschreibung" })).toBeInTheDocument();
     expect(screen.getByText("Bearbeiten")).toBeInTheDocument();
     expect(screen.getByText("Löschen")).toBeInTheDocument();
   });
@@ -66,7 +66,7 @@ describe("AdminAusschreibungManager", () => {
     render(<AdminAusschreibungManager />);
 
     await waitFor(() => expect(screen.getByText("Landesmeisterschaft")).toBeInTheDocument());
-    expect(screen.queryByText("Neue Ausschreibung anlegen")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Neue Ausschreibung" })).not.toBeInTheDocument();
     expect(screen.queryByText("Bearbeiten")).not.toBeInTheDocument();
     expect(screen.queryByText("Löschen")).not.toBeInTheDocument();
     expect(screen.getByText("Ansehen")).toBeInTheDocument();

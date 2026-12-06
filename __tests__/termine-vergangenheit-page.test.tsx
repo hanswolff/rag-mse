@@ -51,6 +51,6 @@ describe("VergangeneTerminePage", () => {
     render(view);
 
     expect(screen.getByText("15.01.2026")).toBeInTheDocument();
-    expect(screen.getByText("18:00 - 20:00")).toBeInTheDocument();
+    expect(screen.getByText("18:00 – 20:00")).toBeInTheDocument();
   });
 });

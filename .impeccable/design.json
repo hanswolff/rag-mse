@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T17:04:07+00:00",
+  "title": "Design System: RAG Schießsport MSE",
+  "extensions": {
+    "colorMeta": {
+      "signal-red": {
+        "role": "primary",
+        "displayName": "Signalrot",
+        "tonalRamp": [
+          "#2d030a",
+          "#520613",
+          "#7a0a1c",
+          "#a10d25",
+          "#c8102e",
+          "#e56b79",
+          "#f6c7cb",
+          "#fdf2f2"
+        ]
+      },
+      "signal-red-deep": {
+        "role": "primary",
+        "displayName": "Signalrot tief",
+        "tonalRamp": [
+          "#2d030a",
+          "#520613",
+          "#7a0a1c",
+          "#a10d25",
+          "#c8102e",
+          "#e56b79",
+          "#f6c7cb",
+          "#fdf2f2"
+        ]
+      },
+      "signal-red-focus": {
+        "role": "primary",
+        "displayName": "Fokusrot",
+        "tonalRamp": [
+          "#2d030a",
+          "#520613",
+          "#7a0a1c",
+          "#a10d25",
+          "#c8102e",
+          "#e56b79",
+          "#f6c7cb",
+          "#fdf2f2"
+        ]
+      },
+      "night-navy": {
+        "role": "secondary",
+        "displayName": "Nachtblau",
+        "tonalRamp": [
+          "#0b1218",
+          "#13202d",
+          "#1e2f41",
+          "#2d4359",
+          "#3f5a74",
+          "#7f94ac",
+          "#c6d1db",
+          "#f2f5f7"
+        ]
+      },
+      "slate-navy": {
+        "role": "secondary",
+        "displayName": "Schiefernavy",
+        "tonalRamp": [
+          "#0b1218",
+          "#13202d",
+          "#1e2f41",
+          "#2d4359",
+          "#3f5a74",
+          "#7f94ac",
+          "#c6d1db",
+          "#f2f5f7"
+        ]
+      },
+      "navy-mist": {
+        "role": "secondary",
+        "displayName": "Navy-Nebel",
+        "tonalRamp": [
+          "#0b1218",
+          "#13202d",
+          "#1e2f41",
+          "#2d4359",
+          "#3f5a74",
+          "#7f94ac",
+          "#c6d1db",
+          "#f2f5f7"
+        ]
+      },
+      "navy-haze": {
+        "role": "secondary",
+        "displayName": "Navy-Dunst",
+        "tonalRamp": [
+          "#0b1218",
+          "#13202d",
+          "#1e2f41",
+          "#2d4359",
+          "#3f5a74",
+          "#7f94ac",
+          "#c6d1db",
+          "#f2f5f7"
+        ]
+      },
+      "navy-pale": {
+        "role": "secondary",
+        "displayName": "Navy-Pale",
+        "tonalRamp": [
+          "#0b1218",
+          "#13202d",
+          "#1e2f41",
+          "#2d4359",
+          "#3f5a74",
+          "#7f94ac",
+          "#c6d1db",
+          "#f2f5f7"
+        ]
+      },
+      "illustration-steel": {
+        "role": "secondary",
+        "displayName": "Stahlblau",
+        "tonalRamp": [
+          "#0b1218",
+          "#13202d",
+          "#1e2f41",
+          "#2d4359",
+          "#3f5a74",
+          "#7f94ac",
+          "#c6d1db",
+          "#f2f5f7"
+        ]
+      },
+      "reservist-gold": {
+        "role": "tertiary",
+        "displayName": "Reservistengold",
+        "tonalRamp": [
+          "#120e05",
+          "#251d0b",
+          "#4a3a15",
+          "#6f5620",
+          "#b78e34",
+          "#c9a54b",
+          "#e6d6ad",
+          "#fbf8f0"
+        ]
+      },
+      "page-gray": {
+        "role": "neutral",
+        "displayName": "Seitengrau",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "surface-gray": {
+        "role": "neutral",
+        "displayName": "Flächengrau",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "surface-white": {
+        "role": "neutral",
+        "displayName": "Weiß",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinte",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "heading-ink": {
+        "role": "neutral",
+        "displayName": "Überschriftentinte",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "body-gray": {
+        "role": "neutral",
+        "displayName": "Textgrau",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "quiet-gray": {
+        "role": "neutral",
+        "displayName": "Leisegrau",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "hairline-gray": {
+        "role": "neutral",
+        "displayName": "Haarlinie",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(92.8% 0.006 264.531)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "danger-red": {
+        "role": "error",
+        "displayName": "Gefahrrot",
+        "tonalRamp": [
+          "oklch(25.8% 0.092 26.042)",
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(70.4% 0.191 22.216)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "danger-red-deep": {
+        "role": "error",
+        "displayName": "Gefahrrot tief",
+        "tonalRamp": [
+          "oklch(25.8% 0.092 26.042)",
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(70.4% 0.191 22.216)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "danger-border": {
+        "role": "error",
+        "displayName": "Gefahrrahmen",
+        "tonalRamp": [
+          "oklch(25.8% 0.092 26.042)",
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(70.4% 0.191 22.216)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titel im öffentlichen Seitenkopf-Banner."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h1 auf Admin- und Mitgliederseiten."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Karten-, Listen- und Modal-Überschriften."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Fließtext, Tabellen, Untertitel."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Formular-Labels und Badges."
+      },
+      "nav": {
+        "displayName": "Navigation",
+        "purpose": "Hauptnavigation, Versalien."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-compact",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Kompaktkarte, Navigation, Kalenderrahmen."
+      },
+      {
+        "name": "card",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Standardkarte."
+      },
+      {
+        "name": "feature",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Feature-Karte in Ruhe; Hover-Lift."
+      },
+      {
+        "name": "modal",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "Dialoge, Feature-Karte bei Hover."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 2px #fff",
+        "purpose": "Weißer Ring hinter dem globalen Fokus-Outline."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Farbwechsel bei Hover auf Knöpfen und Links."
+      },
+      {
+        "name": "lift",
+        "value": "300ms; translateY(-4px)",
+        "purpose": "Hover-Lift von Feature-Karten, nur bei (hover: hover)."
+      },
+      {
+        "name": "modal-fade",
+        "value": "200ms",
+        "purpose": "Ein- und Ausblenden von Dialogen."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primärknopf",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hauptaktion einer Seite oder Zeile.",
+      "html": "<button class=\"ds-btn-primary\">Speichern</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;padding:8px 16px;font:600 16px/24px ui-sans-serif,system-ui,sans-serif;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer;border:0;background:#c8102e;color:#fff} .ds-btn-primary:hover{background:#a10d25} .ds-btn-primary:focus-visible{outline:2px solid var(--brand-red-500,#c8102e);outline-offset:2px;box-shadow:0 0 0 2px #fff;}"
+    },
+    {
+      "name": "Sekundärknopf",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Gleichrangige Nebenaktion in Navy.",
+      "html": "<button class=\"ds-btn-secondary\">Kalender abonnieren</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;padding:8px 16px;font:600 16px/24px ui-sans-serif,system-ui,sans-serif;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer;border:0;background:#1e2f41;color:#fff} .ds-btn-secondary:hover{background:#13202d} .ds-btn-secondary:focus-visible{outline:2px solid var(--brand-red-500,#c8102e);outline-offset:2px;box-shadow:0 0 0 2px #fff;}"
+    },
+    {
+      "name": "Outline-Knopf (kompakt)",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Bearbeiten/Ansehen als Zeilenaktion in Admin-Listen; mobil 44 px hoch.",
+      "html": "<button class=\"ds-btn-outline ds-compact\">Bearbeiten</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;padding:8px 16px;font:600 16px/24px ui-sans-serif,system-ui,sans-serif;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer;border:1px solid #c6d1db;background:#fff;color:#13202d} .ds-btn-outline:hover{background:#f2f5f7} .ds-btn-outline:focus-visible{outline:2px solid var(--brand-red-500,#c8102e);outline-offset:2px;box-shadow:0 0 0 2px #fff;} .ds-compact{padding:10px 12px;touch-action:manipulation} @media (min-width:640px){.ds-compact{padding:6px 12px}}"
+    },
+    {
+      "name": "Danger-Outline-Knopf (kompakt)",
+      "kind": "button",
+      "refersTo": "button-danger-outline",
+      "description": "Löschen/Schließen als Zeilenaktion; voller Danger-Knopf erst im Bestätigungsdialog.",
+      "html": "<button class=\"ds-btn-danger-outline ds-compact\">Löschen</button>",
+      "css": ".ds-btn-danger-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;padding:8px 16px;font:600 16px/24px ui-sans-serif,system-ui,sans-serif;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer;border:1px solid oklch(80.8% 0.114 19.571);background:#fff;color:oklch(50.5% 0.213 27.518)} .ds-btn-danger-outline:hover{background:oklch(97.1% 0.013 17.38);border-color:oklch(70.4% 0.191 22.216)} .ds-btn-danger-outline:focus-visible{outline:2px solid var(--brand-red-500,#c8102e);outline-offset:2px;box-shadow:0 0 0 2px #fff;} .ds-compact{padding:10px 12px} @media (min-width:640px){.ds-compact{padding:6px 12px}}"
+    },
+    {
+      "name": "Danger-Knopf",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Nur im letzten Bestätigungsschritt.",
+      "html": "<button class=\"ds-btn-danger\">Endgültig löschen</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;padding:8px 16px;font:600 16px/24px ui-sans-serif,system-ui,sans-serif;transition:background-color .15s,color .15s,border-color .15s;cursor:pointer;border:0;background:oklch(57.7% 0.245 27.325);color:#fff} .ds-btn-danger:hover{background:oklch(50.5% 0.213 27.518)} .ds-btn-danger:focus-visible{outline:2px solid var(--brand-red-500,#c8102e);outline-offset:2px;box-shadow:0 0 0 2px #fff;}"
+    },
+    {
+      "name": "Eingabefeld",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Textfeld mit Label, 16 px.",
+      "html": "<label class=\"ds-label\">E-Mail<input class=\"ds-input\" placeholder=\"name@beispiel.de\"></label>",
+      "css": ".ds-label{display:block;font:500 16px/24px ui-sans-serif,system-ui,sans-serif;color:oklch(37.3% 0.034 259.733)} .ds-input{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid oklch(55.1% 0.027 264.364);border-radius:6px;background:#fff;color:oklch(21% 0.034 264.665);font:400 16px/24px ui-sans-serif,system-ui,sans-serif} .ds-input::placeholder{color:oklch(44.6% 0.03 256.802);font-style:italic} .ds-input:focus{border-color:#c8102e} .ds-input:focus-visible{outline:2px solid var(--brand-red-500,#d23b4e);outline-offset:2px;box-shadow:0 0 0 2px #fff}"
+    },
+    {
+      "name": "Karte",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Weiße Inhaltskarte auf grauer Fläche.",
+      "html": "<article class=\"ds-card\"><h2>Nächster Termin</h2><p>Sa., 12.12. 09:00–13:00 Uhr</p></article>",
+      "css": ".ds-card{background:#fff;border-radius:8px;padding:24px;box-shadow:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);font:400 16px/24px ui-sans-serif,system-ui,sans-serif;color:#1b1f23} .ds-card h2{margin:0 0 8px;font-size:20px;font-weight:600;line-height:28px}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Weiße Leiste mit roter Unterkante; Versalien-Links, aktiv mit rotem Unterstrich.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link ds-active\" href=\"#\">Startseite</a><a class=\"ds-nav-link\" href=\"#\">Termine</a><a class=\"ds-nav-link\" href=\"#\">Kalender</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px;align-items:center;height:80px;padding:0 32px;background:#fff;border-bottom:4px solid #c8102e;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1)} .ds-nav-link{padding:8px;font:600 16px/24px ui-sans-serif,system-ui,sans-serif;letter-spacing:.025em;text-transform:uppercase;color:#13202d;text-decoration:none;border-bottom:2px solid transparent;transition:color .15s} .ds-nav-link:hover{color:#a10d25} .ds-nav-link.ds-active{color:#a10d25;border-bottom-color:#c8102e} .ds-nav-link:focus-visible{outline:2px solid #d23b4e;outline-offset:2px}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Sichtbarkeits- und Statusmarke, getönte Fläche.",
+      "html": "<span class=\"ds-badge ds-badge-member\">Mitglieder</span> <span class=\"ds-badge ds-badge-approved\">Bestätigt</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;border-radius:4px;padding:2px 8px;font:500 16px/24px ui-sans-serif,system-ui,sans-serif} .ds-badge-member{background:oklch(96.2% 0.059 95.617);color:oklch(47.3% 0.137 46.201)} .ds-badge-approved{background:oklch(96.2% 0.044 156.743);color:oklch(44.8% 0.119 151.328)}"
+    },
+    {
+      "name": "Seitenkopf-Banner",
+      "kind": "custom",
+      "refersTo": "page-header",
+      "description": "Öffentlicher Seitenkopf: Nachtblau-Verlauf mit Muster.",
+      "html": "<section class=\"ds-page-header\"><h1>Termine</h1><p>Alle anstehenden Schießtermine im Überblick.</p></section>",
+      "css": ".ds-page-header{background:linear-gradient(135deg,#13202d 0%,#1e2f41 50%,#13202d 100%);padding:48px 32px;color:#fff;font-family:ui-sans-serif,system-ui,sans-serif} .ds-page-header h1{margin:0;font-size:36px;line-height:40px;font-weight:700} .ds-page-header p{margin:12px 0 0;max-width:42rem;font-size:18px;line-height:28px;color:#e1e7ec}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Das Vereinsheim in Uniformfarben",
+    "overview": "**Creative North Star: \"Das Vereinsheim in Uniformfarben\"**\n\nEin nüchternes, verlässliches Vereinsportal in den Farben der Reservisten: Nachtblau als tragende Fläche, Signalrot als einzige Handlungsfarbe, Gold als sparsamer Ehrenakzent. Öffentliche Seiten zeigen Rahmen und Wappen (dunkle Banner mit Foto- und Musterschicht, rote 4-px-Linien, Wellenkanten zum Footer); Mitglieder- und Adminbereich werden bewusst schlicht – helle Fläche, weiße Karten, klare Überschriften, Textknöpfe.\n\nDie Dichte ist mittel und auf Lesbarkeit für alle Altersgruppen ausgelegt: Fließtext und Bedienelemente stehen durchgängig bei 16 px, Touch-Ziele erreichen mobil 44 px. Die Sprache ist Deutsch, und die Typografie im Text folgt deutschen Regeln.",
+    "keyCharacteristics": [
+      "Nachtblau + Signalrot + Gold; alles Übrige ist neutrales Grau.",
+      "Weiße Karten mit weichem Schatten auf hellgrauer Fläche.",
+      "16 px als Mindestgröße für Text in Formularen, Tabellen und Knöpfen.",
+      "Öffentlich: Banner und Wellen. Intern: schlichte Überschrift mit Zurück-Link.",
+      "Textknöpfe statt Symbolknöpfe, außer in dichten Tabellen."
+    ],
+    "rules": [
+      {
+        "name": "The Eine-Handlungsfarbe Rule",
+        "body": "Signalrot markiert, was man tun soll (Primärknopf, aktiver Navipunkt). Destruktives verwendet das getrennte Gefahrrot, nie Markenrot.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gold-ist-Auszeichnung Rule",
+        "body": "Gold erscheint nur als Schrift-, Linien- oder Tönungsakzent auf Nachtblau oder im Kalender, nie als Fläche eines Bedienelements.",
+        "section": "colors"
+      },
+      {
+        "name": "The 16-px-Boden Rule",
+        "body": "Bedienbarer und lesbarer Inhalt (Eingaben, Labels, Tabellen, Knöpfe, Badges) steht bei 1rem. Kleiner nur für Nebeninformationen (Footer-Metadaten, Kalender-Tags, Upload-Untertitel).",
+        "section": "typography"
+      },
+      {
+        "name": "The Deutsche-Satzzeichen Rule",
+        "body": "„–“ (Halbgeviertstrich) für Zeitspannen und leere Werte, „…“ als ein Zeichen ohne vorangestelltes Leerzeichen, deutsche Anführungszeichen „…“.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weicher-Schatten Rule",
+        "body": "Schatten sind diffus, neutral schwarz bei 10 % Deckkraft. Bewegung nur bei Hover auf Geräten mit Maus (`@media (hover: hover)`).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do Zeilenaktionen in Admin-Listen als Textknöpfe mit `btn-compact` setzen: Bearbeiten/Ansehen = `btn-outline`, primäre Aktion = `btn-primary`, Löschen/Schließen = `btn-danger-outline`.",
+      "Do den voll roten `btn-danger` nur im Bestätigungsdialog verwenden.",
+      "Do Icon-Knöpfe (`btn-icon`, `btn-icon-danger`, 32 px) nur in dichten Tabellen und für +/× in Anmeldelisten einsetzen.",
+      "Do öffentliche Seiten mit dem PageHeader-Banner eröffnen; Admin- und Mitgliederseiten mit BackLink über einer schlichten h1 und Untertitel `text-base text-gray-600 mt-2` mit Schlusspunkt.",
+      "Do Admin-Seiten auf `max-w-7xl` begrenzen.",
+      "Do Leerzustände mit `.empty-state` und Illustration (`.empty-state-icon`) bauen, Text `text-gray-500 text-base sm:text-lg font-medium`.",
+      "Do Fehler und Erfolg immer über AlertBox ausgeben.",
+      "Do Token-Seiten über TokenPageShell und TokenPageLink aufbauen.",
+      "Do „–“ für Zeitspannen und leere Werte, „…“ ohne Leerzeichen und deutsche Anführungszeichen „…“ verwenden.",
+      "Do Checkboxen über `.form-checkbox` (accent-color Signalrot) gestalten.",
+      "Do die Desktop-Navigation erst ab xl (1280 px) zeigen, darunter das Burger-Menü.",
+      "Do mobile Touch-Ziele auf 44 px halten (`btn-compact`, Footer-Links, Burger)."
+    ],
+    "donts": [
+      "Don't Fehler- oder Erfolgsmeldungen als rohen roten oder grünen Text ausgeben.",
+      "Don't den voll roten `btn-danger` als Zeilenaktion in Listen verwenden.",
+      "Don't Symbolknöpfe für Bearbeiten/Löschen in Mobil-Karten oder normalen Listen einsetzen.",
+      "Don't Admin- oder Mitgliederseiten mit dem dunklen PageHeader-Banner versehen.",
+      "Don't Markenrot für destruktive Aktionen oder Gefahrrot für Handlungsaufforderungen verwenden.",
+      "Don't Bedien- oder Lesetext unter 16 px setzen.",
+      "Don't „...“ aus drei Punkten, \" … \" mit Leerzeichen, Bindestrich statt „–“ oder englische Anführungszeichen im Text verwenden."
+    ]
+  }
+}

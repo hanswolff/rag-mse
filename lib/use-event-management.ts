@@ -161,6 +161,25 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     fetchEventsRef.current = fetchEvents;
   }, [fetchEvents]);
 
+  // Lädt die aktuelle Seite nach, ohne Ladezustand: Die Liste samt aufgeklappter
+  // Anmeldungen bleibt stehen. Eine inzwischen gestartete reguläre Ladung hat Vorrang.
+  const refreshEvents = useCallback(async () => {
+    const requestIdAtStart = fetchEventsRequestIdRef.current;
+    const page = currentPageRef.current;
+    const response = await fetch(`/api/admin/events?page=${page}&limit=${EVENTS_PER_PAGE}`);
+    if (!response.ok) {
+      throw new Error("Die Terminliste konnte nicht aktualisiert werden.");
+    }
+    const data: EventsResponse = await response.json();
+    const pages = data.pagination?.pages ?? 0;
+    const superseded = requestIdAtStart !== fetchEventsRequestIdRef.current || page !== currentPageRef.current;
+    if (superseded || (pages > 0 && page > pages)) return;
+
+    setEvents(data.events ?? []);
+    setTotalEvents(data.pagination?.total ?? 0);
+    setTotalPages(pages);
+  }, []);
+
   useEffect(() => {
     if (enabled && status === "authenticated" && canAccessAdminArea(session?.user)) {
       void fetchEvents(currentPage);
@@ -289,6 +308,7 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     startEventFromTemplate,
     handlePublishEvent,
     handlePageChange,
+    refreshEvents,
     openCreateModal: management.openCreateModal,
     closeModal,
   };

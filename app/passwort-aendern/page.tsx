@@ -75,10 +75,13 @@ export default function ChangePasswordPage() {
 
   return (
     <main className="flex-1 bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Passwort ändern</h1>
-          <p className="text-gray-600 mt-2">Aktualisieren Sie Ihr Passwort für Ihr Mitgliederkonto.</p>
+          <BackLink href="/profil" className="text-base">
+            Zurück zum Profil
+          </BackLink>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">Passwort ändern</h1>
+          <p className="text-base text-gray-600 mt-2">Aktualisieren Sie Ihr Passwort für Ihr Mitgliederkonto.</p>
         </div>
 
         <AlertBox type="success" message={passwordSuccess} className="mb-4" />
@@ -96,12 +99,6 @@ export default function ChangePasswordPage() {
             error={passwordError}
           />
         )}
-
-        <div className="mt-6">
-          <BackLink href="/profil" className="text-base">
-            Zurück zum Profil
-          </BackLink>
-        </div>
       </div>
     </main>
   );

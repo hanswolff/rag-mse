@@ -1,6 +1,8 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { AlertBox } from "@/components/alert-box";
+import { TokenPageLink, TokenPageShell } from "@/components/token-page-shell";
 
 export default function NotificationUnsubscribePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
@@ -34,15 +36,16 @@ export default function NotificationUnsubscribePage({ params }: { params: Promis
   }, [token]);
 
   return (
-    <main className="flex-1 bg-gray-50">
-      <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 lg:py-10">
-        <div className="card text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Benachrichtigungen</h1>
-          {isLoading && <p className="text-gray-600">Einstellungen werden aktualisiert…</p>}
-          {!isLoading && success && <p className="text-green-700">{success}</p>}
-          {!isLoading && error && <p className="text-red-700">{error}</p>}
-        </div>
-      </div>
-    </main>
+    <TokenPageShell title="Benachrichtigungen">
+      {isLoading ? (
+        <p className="text-gray-600">Einstellungen werden aktualisiert…</p>
+      ) : (
+        <>
+          <AlertBox type="success" message={success} className="mb-4" />
+          <AlertBox type="error" message={error} className="mb-4" />
+          <TokenPageLink />
+        </>
+      )}
+    </TokenPageShell>
   );
 }

@@ -203,7 +203,7 @@ export function DocumentEditModal({ isOpen, document, directories, onClose, onSa
           )}
         </div>
 
-        <div className="flex justify-end gap-2">
+        <div className="modal-actions">
           <button type="button" className="btn-outline px-4 py-2 text-base" onClick={requestClose} disabled={isSaving}>
             Abbrechen
           </button>

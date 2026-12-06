@@ -3,8 +3,10 @@ export { metadata } from "./metadata";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import Link from "next/link";
+import { Fragment } from "react";
 import { DownloadDocumentIcon } from "@/components/icons";
 import { DISCIPLINE_CSV_HEADERS as csvHeaders, parseDisciplineCsv, type DisciplineRow } from "@/lib/discipline-csv";
+import { PageHeader } from "@/components/page-header";
 
 const overviewPoints = [
   {
@@ -63,12 +65,10 @@ export default async function SchiesssportordnungPage() {
 
   return (
     <main className="flex-1 bg-gray-50">
+      <PageHeader title="Schießsportordnung" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <section className="card p-6 sm:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 text-center">
-            Schießsportordnung
-          </h1>
-          <div className="space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
+        <section className="card">
+          <div className="[&>:first-child]:mt-0 space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
             <p>
               Die Schießsportordnung des VdRBw legt verbindliche Regeln für
               Training und Wettkampf fest. Sie schafft einen einheitlichen
@@ -86,14 +86,19 @@ export default async function SchiesssportordnungPage() {
               Inhalten.
             </p>
             <p>Die wichtigsten Inhalte im Überblick:</p>
-            <div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2">
               {overviewPoints.map((point) => (
                 <article
                   key={point.title}
-                  className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                  className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
                 >
-                  <h2 className="text-base font-semibold text-gray-900">
-                    {point.title}
+                  <h2 className="text-base font-semibold text-gray-900 break-words">
+                    {point.title.split("/").map((part, index) => (
+                      <Fragment key={part}>
+                        {index > 0 && <>/<wbr /></>}
+                        {part}
+                      </Fragment>
+                    ))}
                   </h2>
                   <p className="mt-2 text-sm sm:text-base text-gray-700">
                     {point.text}
@@ -128,10 +133,10 @@ export default async function SchiesssportordnungPage() {
                           <td className="px-4 py-3 whitespace-nowrap">{row.spo}</td>
                           <td className="px-4 py-3">{row.disziplin}</td>
                           <td className="px-4 py-3 whitespace-nowrap">{row.kennziffer}</td>
-                          <td className="px-4 py-3 whitespace-nowrap">{row.schuss || "-"}</td>
-                          <td className="px-4 py-3">{row.uebung || "-"}</td>
-                          <td className="px-4 py-3 whitespace-nowrap">{row.kaliberAb || "-"}</td>
-                          <td className="px-4 py-3 whitespace-nowrap">{row.kaliberBis || "-"}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">{row.schuss || "–"}</td>
+                          <td className="px-4 py-3">{row.uebung || "–"}</td>
+                          <td className="px-4 py-3">{row.kaliberAb || "–"}</td>
+                          <td className="px-4 py-3">{row.kaliberBis || "–"}</td>
                         </tr>
                       ))}
                     </tbody>

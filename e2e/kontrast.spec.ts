@@ -335,12 +335,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       if (await accept.isVisible()) await accept.click();
       const findings = [];
       for (const [route, label] of [
-        ["/admin/termine", "Neuen Termin erstellen"],
+        ["/admin/termine", "Neuer Termin"],
         ["/admin/umfragen", "Neue Umfrage"],
-        ["/admin/standorte", "+ Neuer Standort"],
-        ["/admin/news", "Neue News erstellen"],
-        ["/admin/fremdtermine", "+ Neuer Fremdtermin"],
-        ["/admin/benutzerverwaltung", "Neuen Benutzer erstellen"],
+        ["/admin/standorte", "Neuer Standort"],
+        ["/admin/news", "Neue News"],
+        ["/admin/fremdtermine", "Neuer Fremdtermin"],
+        ["/admin/benutzerverwaltung", "Neuer Benutzer"],
       ]) {
         await page.goto(route);
         await page.getByRole("button", { name: label, exact: true }).click();

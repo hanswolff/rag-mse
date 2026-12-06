@@ -70,7 +70,12 @@ describe("Infos-Menü Gruppierung", () => {
       />
     );
 
-    const links = screen.getAllByRole("link").map((link) => link.textContent);
+    // Vorgelesener Text: ohne aria-hidden-Darstellung (sichtbares „ẞ“), mit sr-only-Original.
+    const links = screen.getAllByRole("link").map((link) => {
+      const copy = link.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+      return copy.textContent;
+    });
     expect(links).toEqual([
       "Ausschreibungen",
       "Formulare",

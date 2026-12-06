@@ -26,7 +26,7 @@ export function DirectoryManager({ canManage, selectedDirectory, directoryCrud }
   return (
     <>
       {selectedDirectory === "root" && (
-        <form onSubmit={(event) => void handleCreateDirectory(event)} className="mb-3 flex w-full md:w-auto gap-2">
+        <form onSubmit={(event) => void handleCreateDirectory(event)} className="mb-3 flex w-full flex-col gap-2 sm:flex-row md:w-auto">
           <input
             type="text"
             className="form-input w-full md:w-72"
@@ -37,7 +37,7 @@ export function DirectoryManager({ canManage, selectedDirectory, directoryCrud }
             maxLength={120}
             disabled={isSavingDirectory}
           />
-          <button type="submit" className="btn-primary px-4 py-2 text-base whitespace-nowrap" disabled={isSavingDirectory}>
+          <button type="submit" className="btn-outline whitespace-nowrap" disabled={isSavingDirectory}>
             Verzeichnis erstellen
           </button>
         </form>

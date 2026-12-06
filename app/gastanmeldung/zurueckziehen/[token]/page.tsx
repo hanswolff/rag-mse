@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { LoadingScreen } from "@/components/loading-screen";
 import { LoadingButton } from "@/components/loading-button";
 import { AlertBox } from "@/components/alert-box";
 import { GuestEventSummary, type GuestEventSummaryData } from "@/components/guest-event-summary";
 import { apiFetch, toDisplayErrorMessage } from "@/lib/api-fetch";
+import { TokenPageLink, TokenPageShell } from "@/components/token-page-shell";
 
 interface WithdrawalStatus {
   name: string;
@@ -14,23 +14,6 @@ interface WithdrawalStatus {
 }
 
 const FALLBACK_ERROR = "Dieser Link ist ungültig oder abgelaufen.";
-
-function PageShell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="flex-1 bg-gray-50">
-      <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 lg:py-10">
-        <article className="card">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Gastanmeldung zurückziehen</h1>
-          {children}
-        </article>
-      </div>
-    </main>
-  );
-}
-
-function OverviewLink() {
-  return <Link href="/termine" className="link-primary">Zur Termin-Übersicht</Link>;
-}
 
 export default function GuestWithdrawalPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
@@ -77,21 +60,21 @@ export default function GuestWithdrawalPage({ params }: { params: Promise<{ toke
 
   if (!status) {
     return (
-      <PageShell>
+      <TokenPageShell title="Gastanmeldung zurückziehen">
         <AlertBox type="error" message={error} className="mb-4" />
-        <OverviewLink />
-      </PageShell>
+        <TokenPageLink />
+      </TokenPageShell>
     );
   }
 
   return (
-    <PageShell>
+    <TokenPageShell title="Gastanmeldung zurückziehen">
       <GuestEventSummary event={status.event} />
       <AlertBox type="error" message={error} className="mt-6" />
       {success ? (
         <>
           <AlertBox type="success" message={success} className="mt-6 mb-4" />
-          <OverviewLink />
+          <TokenPageLink />
         </>
       ) : (
         <div className="mt-6">
@@ -110,6 +93,6 @@ export default function GuestWithdrawalPage({ params }: { params: Promise<{ toke
           </LoadingButton>
         </div>
       )}
-    </PageShell>
+    </TokenPageShell>
   );
 }

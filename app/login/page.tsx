@@ -20,6 +20,7 @@ import {
 import { AlertBox } from "@/components/alert-box";
 import { AuthCardHeading } from "@/components/auth-card-shell";
 import { appName } from "@/lib/site-config";
+import Link from "next/link";
 
 interface UseLoginFormResult {
   email: string;
@@ -233,9 +234,9 @@ export default function LoginPage() {
             <TargetIcon className="h-4 w-4" />
             Geschützter Mitgliederbereich
           </div>
-          <h2 className="text-4xl font-bold text-white mb-4">
+          <p className="text-4xl font-bold text-white mb-4">
             {appName}
-          </h2>
+          </p>
           <p className="text-brand-blue-100 text-lg leading-relaxed max-w-lg">
             Mitgliederbereich der Reservistenarbeitsgemeinschaft für sportliches
             Schießen
@@ -341,9 +342,9 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-4 text-center text-base">
-              <a href="/passwort-vergessen" className="link-primary">
+              <Link href="/passwort-vergessen" className="link-primary">
                 Passwort vergessen?
-              </a>
+              </Link>
             </div>
 
             <div className="mt-6 text-center text-base text-gray-600">

@@ -31,10 +31,10 @@ type EventCardProps = {
 
 export function EventCard({ event, rangeLookup, showVoteLabel }: EventCardProps) {
   const eventDate = formatDate(event.date.toISOString());
-  const timeRange = `${formatTime(event.timeFrom)} - ${formatTime(event.timeTo)}`;
+  const timeRange = `${formatTime(event.timeFrom)} – ${formatTime(event.timeTo)}`;
 
   return (
-    <article className="card-compact overflow-hidden hover:shadow-md transition-shadow">
+    <article className="card-compact p-0 overflow-hidden hover:shadow-md transition-shadow">
       <Link href={`/termine/${event.id}`} className="block">
         <div className="p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
@@ -46,7 +46,7 @@ export function EventCard({ event, rangeLookup, showVoteLabel }: EventCardProps)
               <VisibilityBadge visibility={event.visibility} />
             </div>
             {showVoteLabel && (
-              <span className="bg-brand-blue-50 text-brand-blue-800 text-base font-medium px-2.5 py-0.5 rounded self-start sm:self-auto">
+              <span className="badge bg-brand-blue-50 text-brand-blue-800 self-start sm:self-auto">
                 {getVoteLabel(event)}
               </span>
             )}

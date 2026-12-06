@@ -120,7 +120,7 @@ describe("BenutzerverwaltungPage", () => {
     it("should render page description", () => {
       render(<BenutzerverwaltungPage />);
       expect(
-        screen.getByText("Verwalten Sie Benutzerkonten und senden Sie Einladungen")
+        screen.getByText("Verwalten Sie Benutzerkonten und senden Sie Einladungen.")
       ).toBeInTheDocument();
     });
 
@@ -134,14 +134,18 @@ describe("BenutzerverwaltungPage", () => {
       expect(screen.getByText("Benutzerliste")).toBeInTheDocument();
     });
 
-    it("should render invite form", () => {
+    it("should open invite form in a dialog", async () => {
+      const user = userEvent.setup();
       render(<BenutzerverwaltungPage />);
-      expect(screen.getByText("Einladung versenden")).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText("beispiel@email.de")).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Mitglied einladen" }));
+      expect(screen.getByRole("dialog", { name: "Mitglied einladen" })).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("beispiel@email.de")).toBeInTheDocument();
     });
 
     it("should render add user button", () => {
       render(<BenutzerverwaltungPage />);
-      expect(screen.getByText("Neuen Benutzer erstellen")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Neuer Benutzer" })).toBeInTheDocument();
     });
   });
 
@@ -269,7 +273,7 @@ describe("BenutzerverwaltungPage", () => {
       const user = userEvent.setup();
       render(<BenutzerverwaltungPage />);
 
-      const addButton = screen.getByText("Neuen Benutzer erstellen");
+      const addButton = screen.getByRole("button", { name: "Neuer Benutzer" });
       await user.click(addButton);
 
       expect(defaultMockHook.openCreateModal).toHaveBeenCalledTimes(1);
@@ -362,6 +366,7 @@ describe("BenutzerverwaltungPage", () => {
     it("should call setInviteEmail when email input changes", async () => {
       const user = userEvent.setup();
       render(<BenutzerverwaltungPage />);
+      await user.click(screen.getByRole("button", { name: "Mitglied einladen" }));
 
       const emailInput = screen.getByPlaceholderText("beispiel@email.de");
       await user.type(emailInput, "test@example.com");
@@ -372,6 +377,7 @@ describe("BenutzerverwaltungPage", () => {
     it("should call handleSendInvite when invite form is submitted", async () => {
       const user = userEvent.setup();
       render(<BenutzerverwaltungPage />);
+      await user.click(screen.getByRole("button", { name: "Mitglied einladen" }));
 
       const emailInput = screen.getByPlaceholderText("beispiel@email.de");
       await user.type(emailInput, "test@example.com");

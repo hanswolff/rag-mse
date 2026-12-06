@@ -12,7 +12,7 @@ const EXTERNAL_LINKS = [
 ] as const;
 
 const FOOTER_LINK_CLASS =
-  "text-brand-blue-100 hover:text-brand-gold-400 transition-colors py-1";
+  "inline-flex min-h-11 items-center text-brand-blue-100 hover:text-brand-gold-400 transition-colors sm:min-h-0 sm:py-0.5";
 
 export function Footer() {
   return (
@@ -28,7 +28,7 @@ export function Footer() {
                 Untergliederung des Verbandes der Reservisten der Deutschen
                 Bundeswehr e. V.
               </p>
-              <p className="text-[10px] text-gray-400">
+              <p className="text-xs text-gray-400">
                 &copy; {new Date().getFullYear()} {appName} &bull; v
                 {VERSION_INFO.version} &bull; Build-Datum:{" "}
                 {VERSION_INFO.buildDate}
@@ -39,7 +39,7 @@ export function Footer() {
               <h3 className="text-sm sm:text-base font-semibold mb-2 sm:mb-2.5 text-brand-gold-400">
                 Links
               </h3>
-              <ul className="space-y-0.5 sm:space-y-1 text-sm">
+              <ul className="sm:space-y-1 text-sm">
                 {EXTERNAL_LINKS.map((link) => (
                   <li key={link.href}>
                     {link.href.startsWith("http") ? (
@@ -65,7 +65,7 @@ export function Footer() {
               <h3 className="text-sm sm:text-base font-semibold mb-2 sm:mb-2.5 text-brand-gold-400">
                 Rechtliches
               </h3>
-              <ul className="space-y-0.5 sm:space-y-1 text-sm">
+              <ul className="sm:space-y-1 text-sm">
                 {LEGAL_LINKS.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href} className={FOOTER_LINK_CLASS}>

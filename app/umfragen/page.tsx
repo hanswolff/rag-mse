@@ -75,7 +75,7 @@ export default function UmfragenPage() {
           <h2 className="text-xl font-bold text-gray-900 mb-4">Offene Umfragen</h2>
           {openPolls.length === 0 ? (
             <div className="card empty-state mb-8">
-              <p className="text-gray-500 text-lg font-medium">Keine offenen Umfragen</p>
+              <p className="text-gray-500 text-base sm:text-lg font-medium">Keine offenen Umfragen</p>
               <p className="text-muted text-sm mt-1">Neue Umfragen werden hier angezeigt</p>
             </div>
           ) : (
@@ -91,7 +91,7 @@ export default function UmfragenPage() {
           <h2 className="text-xl font-bold text-gray-900 mb-4">Geschlossene Umfragen</h2>
           {closedPolls.length === 0 ? (
             <div className="card empty-state mb-8">
-              <p className="text-gray-500 text-lg font-medium">Keine geschlossenen Umfragen</p>
+              <p className="text-gray-500 text-base sm:text-lg font-medium">Keine geschlossenen Umfragen</p>
             </div>
           ) : (
             <div className="space-y-4 mb-8">

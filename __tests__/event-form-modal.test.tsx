@@ -291,7 +291,7 @@ describe("EventFormModal", () => {
 
     it("should render geocode button", () => {
       renderModal({ onGeocode: mockOnGeocode });
-      expect(screen.getByRole("button", { name: /📍 Koordinaten suchen/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Koordinaten suchen/ })).toBeInTheDocument();
     });
 
     it("should render shooting range picker button", () => {
@@ -308,7 +308,7 @@ describe("EventFormModal", () => {
         onGeocode: mockOnGeocode,
       });
 
-      await user.click(screen.getByRole("button", { name: /📍 Koordinaten suchen/ }));
+      await user.click(screen.getByRole("button", { name: /Koordinaten suchen/ }));
 
       expect(mockOnGeocode).toHaveBeenCalledTimes(1);
     });
@@ -319,7 +319,7 @@ describe("EventFormModal", () => {
         onGeocode: mockOnGeocode,
       });
 
-      expect(screen.getByRole("button", { name: /📍 Koordinaten suchen/ })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /Koordinaten suchen/ })).toBeDisabled();
     });
 
     it("should show success message when geocode succeeds", () => {

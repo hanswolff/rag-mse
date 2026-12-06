@@ -12,7 +12,7 @@ interface UseAttendanceVoteParams {
   /** Optimistisches Update der Admin-Anmeldeliste, wenn die eigene Anmeldung zurückgezogen wird. */
   onOwnVoteWithdrawn?: (userId: string) => void;
   /** Refetch der Admin-Anmeldeliste nach dem Zurückziehen der eigenen Anmeldung. */
-  refreshRegistrations?: () => Promise<void>;
+  refreshRegistrations?: () => Promise<unknown>;
 }
 
 /**

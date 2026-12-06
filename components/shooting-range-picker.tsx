@@ -83,7 +83,7 @@ export function ShootingRangePicker({ disabled, onSelect }: ShootingRangePickerP
         type="button"
         onClick={() => setIsOpen(true)}
         disabled={disabled}
-        className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-brand-blue-600 text-white rounded-md hover:bg-brand-blue-700 focus:outline-none focus:ring-2 focus:ring-brand-blue-500 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap text-base sm:text-base touch-manipulation"
+        className="btn-outline w-full sm:w-auto whitespace-nowrap py-2.5 sm:py-2 touch-manipulation"
       >
         Standort auswählen
       </button>
@@ -110,7 +110,7 @@ export function ShootingRangePicker({ disabled, onSelect }: ShootingRangePickerP
                     onSelect(range, formatRangeLabel(range));
                     setIsOpen(false);
                   }}
-                  className="w-full text-left border border-gray-200 rounded-md px-4 py-3 hover:border-brand-blue-400 hover:bg-brand-blue-50 focus:outline-none focus:ring-2 focus:ring-brand-blue-500 transition"
+                  className="w-full text-left border border-gray-200 rounded-md px-4 py-3 hover:border-brand-blue-400 hover:bg-brand-blue-50 transition"
                 >
                   <div className="text-base font-semibold text-gray-900">{range.name}</div>
                   {formatRangeAddress(range) && (

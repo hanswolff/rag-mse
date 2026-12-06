@@ -20,7 +20,7 @@ export function GuestEventSummary({ event }: { event: GuestEventSummaryData }) {
       <dt className="font-semibold">Datum</dt>
       <dd>{formatDate(event.date)}</dd>
       <dt className="font-semibold">Uhrzeit</dt>
-      <dd>{formatTime(event.timeFrom)} - {formatTime(event.timeTo)}</dd>
+      <dd>{formatTime(event.timeFrom)} – {formatTime(event.timeTo)}</dd>
       <dt className="font-semibold">Ort</dt>
       <dd>{event.location}</dd>
     </dl>

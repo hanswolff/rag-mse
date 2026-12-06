@@ -20,6 +20,7 @@ import { getNaechsteAktuelleAusschreibung } from "@/lib/ausschreibung-query";
 import { getVisibilityFilter } from "@/lib/visibility";
 import { appName, appTagline, appDescription, siteUrl } from "@/lib/site-config";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { VersalText } from "@/components/versal-text";
 
 const CORE_FEATURE_CARDS = [
   {
@@ -115,14 +116,14 @@ function CardCornerNote({ note }: { note: CardCornerNote | undefined }) {
   }
 
   return (
-    <div className="shrink-0 max-w-[9rem] rounded-xl border border-brand-blue-200 bg-brand-blue-50/95 px-3 py-2 text-right text-sm text-brand-blue-900 shadow-sm">
+    <div className="min-w-0 max-w-[65%] rounded-xl border border-brand-blue-200 bg-brand-blue-50/95 px-3 py-2 text-right text-sm text-brand-blue-900 shadow-sm">
       {note.value ? (
         <>
           <p className="font-semibold">{note.label}</p>
           <p>{note.value}</p>
         </>
       ) : (
-        <p className="font-semibold">{note.label} -</p>
+        <p className="font-semibold">{note.label} –</p>
       )}
     </div>
   );
@@ -190,7 +191,7 @@ export default async function Home() {
         <div className="relative max-w-7xl mx-auto px-4 text-center sm:px-6 lg:px-8">
           <span className="hero-eyebrow mb-4 hidden sm:inline-flex">
             <TargetIcon className="h-4 w-4" />
-            {appTagline}
+            <VersalText>{appTagline}</VersalText>
           </span>
           <h1 className="sr-only sm:not-sr-only sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
             {appName}
@@ -240,7 +241,7 @@ export default async function Home() {
                   <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 group-hover:text-brand-red-600 transition-colors">
                     {card.title}
                   </h3>
-                  <p className="text-gray-600 text-base sm:text-base">
+                  <p className="text-gray-600 text-base">
                     {card.description}
                   </p>
                 </Link>
@@ -248,7 +249,7 @@ export default async function Home() {
                   <div className="mt-3">
                     <Link
                       href={annualPlanning.href}
-                      className="inline-flex items-center font-semibold text-brand-red-700 hover:text-brand-red-800"
+                      className="link-primary inline-flex items-center font-semibold"
                     >
                       Jahresplanung {annualPlanning.year}
                     </Link>

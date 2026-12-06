@@ -104,29 +104,30 @@ export function useUserManagement() {
     [createFetchHandler, inviteEmail, setError]
   );
 
-  const handleSendInvite = useCallback(async (e: React.FormEvent) => {
+  const handleSendInvite = useCallback(async (e: React.FormEvent): Promise<boolean> => {
     e.preventDefault();
     setInviteError("");
 
     const normalizedInviteEmail = inviteEmail.trim().toLowerCase();
     if (!normalizedInviteEmail) {
       setInviteError("E-Mail ist erforderlich");
-      return;
+      return false;
     }
 
     if (!validateEmail(normalizedInviteEmail)) {
       setInviteError("Bitte geben Sie eine gültige E-Mail-Adresse ein");
-      return;
+      return false;
     }
 
     const result = await sendInvite();
     if (result.success) {
       setSuccess("Einladung wurde erfolgreich versendet");
       setInviteEmail("");
-      return;
+      return true;
     }
     setError("");
     setInviteError("Einladung konnte nicht versendet werden. Bitte Eingabe prüfen.");
+    return false;
   }, [sendInvite, inviteEmail, setError, setSuccess]);
 
   const handleResendInvitation = useCallback(async (email: string) => {

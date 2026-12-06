@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
 import { LoadingScreen } from "@/components/loading-screen";
 import { PageHeader } from "@/components/page-header";
 import { useProtectedPage } from "@/lib/use-protected-page";
@@ -9,6 +8,7 @@ import { AlertBox } from "@/components/alert-box";
 import { Pagination } from "@/components/pagination";
 import { PollCard } from "@/components/poll-card";
 import type { Poll } from "@/types";
+import { BackLink } from "@/components/back-link";
 
 const PAGE_SIZE = 20;
 
@@ -66,16 +66,16 @@ export default function UmfragenArchivPage() {
       <PageHeader title="Umfragen-Archiv" subtitle="Ältere Umfragen" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-6">
-          <Link href="/umfragen" className="link-primary text-base font-semibold">
-            ← Aktuelle Umfragen
-          </Link>
+          <BackLink href="/umfragen" className="text-base">
+            Aktuelle Umfragen
+          </BackLink>
         </div>
 
         <AlertBox type="error" message={error} className="mb-4" />
 
         {polls.length === 0 && !isLoading ? (
           <div className="card empty-state">
-            <p className="text-gray-500 text-lg font-medium">Keine älteren Umfragen vorhanden</p>
+            <p className="text-gray-500 text-base sm:text-lg font-medium">Keine älteren Umfragen vorhanden</p>
           </div>
         ) : (
           <div className="space-y-4">

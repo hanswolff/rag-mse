@@ -3,6 +3,7 @@ export { metadata } from "./metadata";
 import Link from "next/link";
 import { DownloadDocumentIcon, ExternalLinkIcon } from "@/components/icons";
 import { appName } from "@/lib/site-config";
+import { PageHeader } from "@/components/page-header";
 
 const ACTION_CLASSES = "inline-flex items-center gap-2 text-sm";
 
@@ -72,12 +73,10 @@ const pathways = [
 export default function FormularePage() {
   return (
     <main className="flex-1 bg-gray-50">
+      <PageHeader title="RAG MSE Formulare" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <section className="card p-6 sm:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 text-center">
-            RAG MSE Formulare
-          </h1>
-          <div className="space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
+        <section className="card">
+          <div className="[&>:first-child]:mt-0 space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
             <p>
               Wählen Sie Ihr Anliegen aus und gehen Sie direkt zum passenden Formular.
             </p>
@@ -109,7 +108,7 @@ export default function FormularePage() {
             </div>
           </div>
         </section>
-        <section className="card p-6 sm:p-8 mt-6 bg-brand-blue-50 border border-brand-blue-100">
+        <section className="card mt-6 bg-brand-blue-50 border border-brand-blue-100">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">
             Hinweise zu behördlichen Formularen
           </h2>
