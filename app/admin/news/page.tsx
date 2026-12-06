@@ -42,7 +42,7 @@ function NewsList({
                 )}
               </div>
               <p className="text-base text-gray-500 mt-1 line-clamp-2">{newsItem.content}</p>
-              <p className="text-base text-gray-400 mt-2">
+              <p className="text-base text-muted mt-2">
                 Datum: {formatDate(newsItem.newsDate)}
               </p>
             </div>

@@ -21,6 +21,7 @@ export interface Event {
   cost: string | null;
   capacity: number | null;
   visibility: Visibility;
+  guestRegistrationOpen: boolean;
   createdById?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -32,6 +33,8 @@ export interface Event {
     NEIN: number;
     VIELLEICHT: number;
   };
+  pendingGuestCount?: number;
+  activeGuestCount?: number;
 }
 
 /**
@@ -51,6 +54,7 @@ export interface NewEvent {
   cost: string;
   capacity: string;
   visibility: Visibility;
+  guestRegistrationOpen: boolean;
 }
 
 /**

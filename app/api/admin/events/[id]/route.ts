@@ -6,17 +6,27 @@ import { parseJsonBody, ValidationError, MAX_REQUEST_BODY_SIZE } from "@/lib/req
 import { withApiErrorHandling } from "@/lib/api-error-handler";
 import { validateCsrfHeaders } from "@/lib/csrf-validator";
 import { logError, logInfo, logResourceNotFound, logValidationFailure } from "@/lib/logger";
-import { canView, parseVisibility, type Visibility } from "@/lib/visibility";
+import { canView, parseVisibility, Visibility } from "@/lib/visibility";
+import { GUEST_REGISTRATION_REQUIRES_PUBLIC_ERROR, PARTICIPATING_GUEST_REGISTRATIONS } from "@/lib/guest-registration";
 import { logAdminAction } from "@/lib/audit-log";
 import { formatDateForStorage, parseDateAndTime } from "@/lib/date-picker-utils";
 import { isTimeRangeValid } from "@/lib/dates";
 import { hasEventDescriptionContent, sanitizeEventDescriptionHtml } from "@/lib/event-description";
 import { normalizeCapacity, normalizeOptionalText } from "@/lib/event-fields";
+import { deleteEventWithGuestNotice } from "@/lib/guest-registration-cancellation";
 import { triggerImmediateEventReminders } from "@/lib/reminders/event-reminder-worker";
 
 const ROUTE = "/api/admin/events/[id]";
 
 const EVENT_REQUEST_BODY_SIZE = MAX_REQUEST_BODY_SIZE + 128 * 1024;
+
+const NOTIFY_GUESTS_ERROR = "Ungültiger Wert für notifyGuests (erlaubt: true oder false)";
+
+function parseNotifyGuests(value: string | null): boolean {
+  if (value === null || value === "true") return true;
+  if (value === "false") return false;
+  throw new ValidationError([NOTIFY_GUESTS_ERROR]);
+}
 
 export const GET = withApiErrorHandling(async (request: NextRequest, ctx: RouteContext<'/api/admin/events/[id]'>) => {
   await requireAdmin("read");
@@ -38,6 +48,7 @@ export const GET = withApiErrorHandling(async (request: NextRequest, ctx: RouteC
         },
       },
       guestRegistrations: {
+        where: PARTICIPATING_GUEST_REGISTRATIONS,
         select: {
           id: true,
           name: true,
@@ -99,6 +110,7 @@ export const PUT = withApiErrorHandling(async (request: NextRequest, ctx: RouteC
     cost?: string | null;
     capacity?: number | null;
     visibility?: Visibility;
+    guestRegistrationOpen?: boolean;
   } = {};
 
   const nextTimeFrom =
@@ -174,6 +186,16 @@ export const PUT = withApiErrorHandling(async (request: NextRequest, ctx: RouteC
     updateData.visibility = parseVisibility(body.visibility);
   }
 
+  if (typeof body.guestRegistrationOpen === "boolean") {
+    const nextVisibility = updateData.visibility ?? existingEvent.visibility;
+    if (body.guestRegistrationOpen && !existingEvent.guestRegistrationOpen && nextVisibility !== Visibility.PUBLIC) {
+      throw new ValidationError([GUEST_REGISTRATION_REQUIRES_PUBLIC_ERROR], {
+        fieldErrors: [{ field: "guestRegistrationOpen", message: GUEST_REGISTRATION_REQUIRES_PUBLIC_ERROR }],
+      });
+    }
+    updateData.guestRegistrationOpen = body.guestRegistrationOpen;
+  }
+
   const updatedEvent = await prisma.event.update({
     where: { id },
     data: updateData,
@@ -181,7 +203,7 @@ export const PUT = withApiErrorHandling(async (request: NextRequest, ctx: RouteC
 
   logInfo('event_updated', 'Event updated', {
     eventId: updatedEvent.id,
-    title: updatedEvent.description,
+    title: updatedEvent.title,
     date: updatedEvent.date,
     updatedBy: 'admin',
   });
@@ -218,6 +240,7 @@ export const DELETE = withApiErrorHandling(async (request: NextRequest, ctx: Rou
   const admin = await requireAdmin("write");
 
   const { id } = await ctx.params;
+  const notifyGuests = parseNotifyGuests(new URL(request.url).searchParams.get("notifyGuests"));
 
   const existingEvent = await prisma.event.findUnique({
     where: { id },
@@ -228,21 +251,26 @@ export const DELETE = withApiErrorHandling(async (request: NextRequest, ctx: Rou
     return NextResponse.json({ error: "Termin nicht gefunden" }, { status: 404 });
   }
 
-  await prisma.event.delete({
-    where: { id },
-  });
+  const result = await deleteEventWithGuestNotice(existingEvent, notifyGuests);
+
+  if (!result.deleted) {
+    logResourceNotFound('event', id, ROUTE, 'DELETE');
+    return NextResponse.json({ error: "Termin nicht gefunden" }, { status: 404 });
+  }
 
   logInfo('event_deleted', 'Event deleted', {
     eventId: existingEvent.id,
-    title: existingEvent.description,
+    title: existingEvent.title,
     date: existingEvent.date,
     deletedBy: 'admin',
+    notifiedGuests: result.notifiedGuests,
   });
 
   logAdminAction("event_delete", admin, {
     eventId: existingEvent.id,
     date: existingEvent.date.toISOString(),
+    notifiedGuests: result.notifiedGuests,
   });
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, notifiedGuests: result.notifiedGuests });
 }, { route: ROUTE, method: "DELETE" });

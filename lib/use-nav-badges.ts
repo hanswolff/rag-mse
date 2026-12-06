@@ -2,11 +2,49 @@
 
 import { useEffect, useState } from "react";
 import { API_ROUTES } from "./api-routes";
+import { GUEST_REGISTRATIONS_CHANGED_EVENT } from "./guest-registration-labels";
 
-// Badge-Zähler der Navigation: offene Umfragen (Benutzermenü) und laufende
-// Ausschreibungen (Infos-Menü). Beide Abrufe schlagen still fehl — die Badges
-// sind optional.
-export function useNavBadges(status: "loading" | "authenticated" | "unauthenticated", canAccessSelfServiceMenu: boolean) {
+export function usePendingGuestRegistrationsCount(enabled: boolean) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) {
+      setCount(0);
+      return;
+    }
+
+    let ignore = false;
+    const fetchCount = async () => {
+      try {
+        const response = await fetch(API_ROUTES.ADMIN.GUEST_REGISTRATIONS_PENDING_COUNT, { cache: "no-store" });
+        if (!response.ok || ignore) return;
+        const data = await response.json();
+        if (!ignore) setCount(typeof data.pending === "number" ? data.pending : 0);
+      } catch {
+        // Silently fail - badge is optional
+      }
+    };
+
+    void fetchCount();
+    const handleChanged = () => void fetchCount();
+    window.addEventListener(GUEST_REGISTRATIONS_CHANGED_EVENT, handleChanged);
+    return () => {
+      ignore = true;
+      window.removeEventListener(GUEST_REGISTRATIONS_CHANGED_EVENT, handleChanged);
+    };
+  }, [enabled]);
+
+  return count;
+}
+
+// Badge-Zähler der Navigation: offene Umfragen (Benutzermenü), laufende
+// Ausschreibungen (Infos-Menü) und offene Gastanmeldungen (Adminbereich). Alle
+// Abrufe schlagen still fehl — die Badges sind optional.
+export function useNavBadges(
+  status: "loading" | "authenticated" | "unauthenticated",
+  canAccessSelfServiceMenu: boolean,
+  canAccessAdminArea = false
+) {
   const [openPollsCount, setOpenPollsCount] = useState(0);
   const [openAusschreibungenCount, setOpenAusschreibungenCount] = useState(0);
 
@@ -70,5 +108,7 @@ export function useNavBadges(status: "loading" | "authenticated" | "unauthentica
     };
   }, []);
 
-  return { openPollsCount, openAusschreibungenCount };
+  const pendingGuestRegistrationsCount = usePendingGuestRegistrationsCount(status === "authenticated" && canAccessAdminArea);
+
+  return { openPollsCount, openAusschreibungenCount, pendingGuestRegistrationsCount };
 }

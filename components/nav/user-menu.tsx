@@ -17,6 +17,7 @@ interface DesktopUserMenuProps {
   showAdminLink: boolean;
   showSelfServiceMenu: boolean;
   openPollsCount?: number;
+  pendingGuestRegistrationsCount?: number;
 }
 
 export function DesktopUserMenu({
@@ -30,6 +31,7 @@ export function DesktopUserMenu({
   showAdminLink,
   showSelfServiceMenu,
   openPollsCount = 0,
+  pendingGuestRegistrationsCount = 0,
 }: DesktopUserMenuProps) {
   if (status === "loading") return null;
 
@@ -60,6 +62,10 @@ export function DesktopUserMenu({
             <>
               <DropdownItem href="/admin" onClick={onItemClick}>
                 Adminbereich
+              </DropdownItem>
+              <DropdownItem href="/admin/gastanmeldungen" onClick={onItemClick} layout="flex">
+                Gastanmeldungen
+                <MenuBadge count={pendingGuestRegistrationsCount} label="offene Gastanmeldungen" />
               </DropdownItem>
               <div className="border-t border-gray-200 my-1" />
             </>
@@ -99,6 +105,7 @@ interface MobileUserMenuProps {
   showSelfServiceMenu: boolean;
   getLinkClasses: (path: string, isMobile?: boolean) => string;
   openPollsCount?: number;
+  pendingGuestRegistrationsCount?: number;
 }
 
 export function MobileUserMenu({
@@ -110,6 +117,7 @@ export function MobileUserMenu({
   showSelfServiceMenu,
   getLinkClasses,
   openPollsCount = 0,
+  pendingGuestRegistrationsCount = 0,
 }: MobileUserMenuProps) {
   if (status === "loading") return null;
 
@@ -137,6 +145,14 @@ export function MobileUserMenu({
             onClick={onItemClick}
           >
             Adminbereich
+          </Link>
+          <Link
+            href="/admin/gastanmeldungen"
+            className={`${getLinkClasses("/admin/gastanmeldungen", true)} flex items-center justify-between`}
+            onClick={onItemClick}
+          >
+            Gastanmeldungen
+            <MenuBadge count={pendingGuestRegistrationsCount} label="offene Gastanmeldungen" />
           </Link>
           <div className="border-t border-brand-blue-100 my-1" />
         </>

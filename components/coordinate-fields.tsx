@@ -17,7 +17,7 @@ export function GeocodeButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`w-full sm:w-auto ${className ? `${className} ` : ""}px-3 py-1.5 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap touch-manipulation`}
+      className={`w-full sm:w-auto ${className ? `${className} ` : ""}px-3 py-1.5 bg-green-700 text-white text-sm rounded-md hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap touch-manipulation`}
       title="Koordinaten automatisch suchen"
     >
       {isGeocoding ? "Suche…" : "📍 Koordinaten suchen"}
@@ -73,7 +73,7 @@ function CoordinateField({
         aria-invalid={ariaInvalid}
       />
       {geocodeSuccess && (
-        <p className="form-help text-green-600 text-sm">Koordinaten automatisch gefunden</p>
+        <p className="form-help text-green-700 text-sm">Koordinaten automatisch gefunden</p>
       )}
       {error && !geocodeSuccess && (
         <p className="form-help text-red-600">{error}</p>

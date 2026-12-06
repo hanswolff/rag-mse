@@ -42,9 +42,9 @@ function Ellipsis({ index }: { index: number }) {
 
 const ROOT_CLASSES = "mt-8 flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-2";
 const PAGES_CLASSES = "flex flex-wrap justify-center gap-1";
-const STEP_CLASSES = "px-3 sm:px-4 py-2 text-base rounded-md w-full sm:w-auto text-center";
+const STEP_CLASSES = "pagination-control w-full sm:w-auto";
 const PAGE_ACTIVE_CLASSES = "bg-brand-red-600 text-white";
-const PAGE_INACTIVE_CLASSES = "bg-white border border-brand-blue-200 hover:bg-brand-blue-50 text-brand-blue-900";
+const PAGE_INACTIVE_CLASSES = "pagination-control";
 
 // Gemeinsames Gerüst beider Zweige: Zurück-Steuerung, Seitenliste, Weiter-Steuerung.
 // Der Link-Zweig rendert eine <nav>, der Button-Zweig hält die Navigationsrolle
@@ -58,13 +58,13 @@ function renderPageItems(pageNumbers: (number | string)[], renderPage: (pageNum:
 function StepLink({ disabled, href, label }: { disabled: boolean; href: string; label: string }) {
   if (disabled) {
     return (
-      <span aria-disabled="true" className={`${STEP_CLASSES} pointer-events-none bg-gray-100 text-gray-400 border border-gray-200`}>
+      <span aria-disabled="true" className={`${STEP_CLASSES} pointer-events-none`}>
         {label}
       </span>
     );
   }
   return (
-    <Link href={href} aria-label={label} className={`${STEP_CLASSES} bg-white border border-brand-blue-200 hover:bg-brand-blue-50`}>
+    <Link href={href} aria-label={label} className={STEP_CLASSES}>
       {label}
     </Link>
   );
@@ -75,7 +75,7 @@ function StepButton({ disabled, onClick, label }: { disabled: boolean; onClick: 
     <button
       onClick={onClick}
       disabled={disabled}
-      className="px-3 sm:px-4 py-2 text-base bg-white border border-brand-blue-200 rounded-md hover:bg-brand-blue-50 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+      className={STEP_CLASSES}
       aria-label={label}
     >
       {label}
@@ -136,7 +136,7 @@ export function Pagination(props: PaginationProps) {
             className={`px-3 sm:px-4 py-2 text-base rounded-md min-w-[2.5rem] font-semibold ${
               normalizedCurrentPage === pageNum
                 ? PAGE_ACTIVE_CLASSES
-                : `${PAGE_INACTIVE_CLASSES} disabled:opacity-50`
+                : PAGE_INACTIVE_CLASSES
             }`}
             aria-label={`Seite ${pageNum}`}
             aria-current={normalizedCurrentPage === pageNum ? "page" : undefined}

@@ -216,7 +216,7 @@ export default function PollDetailPage() {
                       <div className="flex items-center gap-3 min-w-0">
                         {isLive && (
                           <div className={`shrink-0 w-5 h-5 ${poll.multipleChoice ? "rounded" : "rounded-full"} border-2 flex items-center justify-center ${
-                            isSelected ? "border-brand-red-600 bg-brand-red-600" : "border-gray-300"
+                            isSelected ? "border-brand-red-600 bg-brand-red-600" : "border-gray-500"
                           }`}>
                             {isSelected && (
                               <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">

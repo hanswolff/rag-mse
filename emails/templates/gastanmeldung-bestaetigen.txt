@@ -1,0 +1,25 @@
+Subject: Bitte bestätigen Sie Ihre Gastanmeldung bei {{appName}}
+
+Hallo {{guestName}},
+
+Sie möchten sich als Gast zu folgendem Termin anmelden:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Bitte bestätigen Sie Ihre E-Mail-Adresse über den folgenden Link:
+
+{{confirmUrl}}
+
+Der Link ist {{confirmValidityHours}} Stunden gültig. Erst nach der Bestätigung prüfen wir Ihre Anmeldung.
+
+Möchten Sie Ihre Anmeldung zurückziehen, nutzen Sie bitte diesen Link:
+
+{{withdrawUrl}}
+
+Falls Sie sich nicht angemeldet haben, können Sie diese E-Mail ignorieren. Ohne Bestätigung wird die Anmeldung automatisch gelöscht.
+
+Mit freundlichen Grüßen
+{{appName}}

@@ -17,6 +17,7 @@ describe("event management helpers", () => {
       cost: "25 € für Mitglieder, 40 € für Gäste",
       capacity: 12,
       visibility: "MEMBER",
+      guestRegistrationOpen: true,
       createdAt: "2026-06-01T10:00:00.000Z",
       updatedAt: "2026-06-01T10:00:00.000Z",
     };
@@ -34,6 +35,7 @@ describe("event management helpers", () => {
       cost: "25 € für Mitglieder, 40 € für Gäste",
       capacity: "12",
       visibility: "MEMBER",
+      guestRegistrationOpen: true,
     });
   });
 
@@ -52,6 +54,7 @@ describe("event management helpers", () => {
       cost: null,
       capacity: null,
       visibility: "HIDDEN",
+      guestRegistrationOpen: false,
       createdAt: "2026-06-01T10:00:00.000Z",
       updatedAt: "2026-06-01T10:00:00.000Z",
     };
@@ -69,6 +72,7 @@ describe("event management helpers", () => {
       cost: "",
       capacity: "",
       visibility: "HIDDEN",
+      guestRegistrationOpen: false,
     });
   });
 });

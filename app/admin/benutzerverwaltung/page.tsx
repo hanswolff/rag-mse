@@ -135,7 +135,7 @@ function UserList({
                       className={`inline-flex h-8 w-8 items-center justify-center rounded-md focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 ${
                         impersonatingUserId === null
                           ? "bg-amber-100 text-amber-800 hover:bg-amber-200"
-                          : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                          : "bg-gray-100 text-muted cursor-not-allowed"
                       }`}
                     >
                       <UserIcon className="h-4 w-4" />
@@ -150,7 +150,7 @@ function UserList({
                       className={`inline-flex h-8 w-8 items-center justify-center rounded-md focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 ${
                         resendingInvitationEmail === null
                           ? "bg-blue-100 text-blue-800 hover:bg-blue-200"
-                          : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                          : "bg-gray-100 text-muted cursor-not-allowed"
                       }`}
                     >
                       <MailIcon className="h-4 w-4" />
@@ -262,7 +262,7 @@ export default function BenutzerverwaltungPage() {
             <h2 className="text-lg sm:text-xl font-semibold mb-4">Benutzerliste</h2>
             {userManagement.users.length === 0 ? (
               <div className="text-center py-12">
-                <UsersIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                <UsersIcon className="mx-auto h-12 w-12 text-muted mb-4" />
                 <p className="text-gray-500 mb-4">Noch keine Benutzer vorhanden</p>
                 {canManage && (
                   <button

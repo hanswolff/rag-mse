@@ -63,7 +63,7 @@ export function RangeFormModal({
     >
       {({ getFieldError, handleChange, handleBlur, combinedErrors }) => {
         const geocodeBorderClass = geocodeSuccess
-          ? "border-green-500 focus:border-green-500"
+          ? "border-green-700 focus:border-green-700"
           : combinedErrors.latitude || combinedErrors.longitude
           ? "border-red-500 focus:border-red-500"
           : "";

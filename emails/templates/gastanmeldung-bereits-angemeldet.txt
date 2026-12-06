@@ -1,0 +1,23 @@
+Subject: Sie sind bereits angemeldet – {{appName}}
+
+Hallo,
+
+für diese E-Mail-Adresse wurde erneut eine Gastanmeldung zu folgendem Termin abgeschickt:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Sie sind für diesen Termin bereits angemeldet. Eine erneute Anmeldung ist nicht nötig.
+
+Möchten Sie Ihre Anmeldung zurückziehen, nutzen Sie bitte diesen Link:
+
+{{withdrawUrl}}
+
+Links zum Zurückziehen aus früheren E-Mails sind damit ungültig; es gilt nur der Link aus dieser E-Mail.
+
+Falls Sie diese Anfrage nicht abgeschickt haben, müssen Sie nichts tun; Ihre Anmeldung bleibt bestehen. Bitte bewahren Sie diese E-Mail auf, wenn Sie Ihre Anmeldung später zurückziehen möchten.
+
+Mit freundlichen Grüßen
+{{appName}}

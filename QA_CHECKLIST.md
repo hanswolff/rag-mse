@@ -268,6 +268,59 @@ Testen Sie die Validierung bei der Terminerstellung:
 - [ ] **Erwartet**: Status "Versendet" und "Ausstehend" werden korrekt dargestellt
 - [ ] **Hinweis**: "Versendet" bedeutet erfolgreicher Dispatch in die Outbox, nicht zwingend bereits erfolgreicher SMTP-Zustellabschluss
 
+## 4.9 Gastanmeldung zu Terminen
+
+Mails im Dev-Modus (`EMAIL_DEV_MODE=true`) aus dem Dev-Postausgang (Log bzw. `.eml`-Dateien) entnehmen; nie echte Adressen Dritter verwenden.
+
+### 4.9.1 Gastanmeldungen öffnen
+- [ ] Öffnen Sie als Admin einen *Öffentlich*-Termin in der Zukunft zum Bearbeiten
+- [ ] **Erwartet**: Schalter „Gastanmeldungen geöffnet“ ist aktivierbar; bei *Nur für Mitglieder*/*Verborgen* ist er deaktiviert (mit Hinweis)
+- [ ] Aktivieren und speichern
+- [ ] Öffnen Sie den Termin ausgeloggt unter `/termine/[id]`
+- [ ] **Erwartet**: Formular „Gastanmeldung“ mit Name, E-Mail, Telefon (optional) und Hinweis mit Link auf die Datenschutzerklärung (Abschnitt „Gastanmeldung zu Terminen“)
+- [ ] **Erwartet**: Eingeloggt wird der Abschnitt „Gastanmeldung“ nicht angezeigt; bei Schalter aus (oder nicht *Öffentlich*) fehlt er ganz; nach Terminbeginn steht dort „Gastanmeldung geschlossen“
+
+### 4.9.2 Anmelden und Bestätigen
+- [ ] Füllen Sie das Formular ausgeloggt aus (einige Sekunden Ausfüllzeit) und senden Sie es ab
+- [ ] **Erwartet**: Neutrale Antwort „Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen geschickt haben.“
+- [ ] **Erwartet**: Mail mit Bestätigungs- und Zurückziehen-Link
+- [ ] Öffnen Sie den Bestätigungslink
+- [ ] **Erwartet**: Seite zeigt Termin und Button „Anmeldung bestätigen“; der bloße Aufruf bestätigt noch nichts
+- [ ] Klicken Sie „Anmeldung bestätigen“
+- [ ] **Erwartet**: Erfolgsmeldung; Gast erhält „Anmeldung eingegangen“, die Admin-Empfängerliste eine Benachrichtigung
+- [ ] **Erwartet**: Erneutes Absenden mit derselben E-Mail liefert dieselbe neutrale Antwort, die Mail lautet „bereits angemeldet“
+
+### 4.9.3 Badge und Prüfung
+- [ ] Melden Sie sich als Admin an
+- [ ] **Erwartet**: Badge am Menüeintrag „Gastanmeldungen“ (und Dashboard-Kachel) zeigt die Zahl offener Gastanmeldungen
+- [ ] Öffnen Sie `/admin/gastanmeldungen`
+- [ ] **Erwartet**: Standardfilter „Offen“, kommende Termine; Kontaktdaten sichtbar
+- [ ] Klicken Sie „Zulassen“
+- [ ] **Erwartet**: Gast erhält Zulassungs-Mail mit Termindaten, `.ics`-Anhang und Zurückziehen-Link; Badge sinkt
+- [ ] **Erwartet**: Admin und Prüfer sehen den Gast als „Name (Gast)“ in der Teilnehmerliste; Mitglieder sehen keine Namen, nur die Belegung, die ihn mitzählt
+- [ ] Lehnen Sie eine (weitere oder dieselbe) Gastanmeldung ab
+- [ ] **Erwartet**: Dialog verlangt einen Ablehnungsgrund (Hinweis „Der Grund wird dem Gast so mitgeteilt.“); Gast erhält Ablehnungs-Mail mit dem Grund im Wortlaut, ohne Zurückziehen-Link
+- [ ] **Erwartet**: Zugelassen ↔ Abgelehnt ist bis Terminbeginn umkehrbar
+- [ ] **Erwartet**: In der Teilnahmeanmeldungs-Ansicht des Termins erscheinen Status-Spalte, dieselben Aktionen und „+N offen“
+
+### 4.9.4 Prüfer nur lesend
+- [ ] Melden Sie sich als Prüfer (AUDITOR) an und öffnen Sie `/admin/gastanmeldungen`
+- [ ] **Erwartet**: Liste inkl. Kontaktdaten und Ablehnungsgrund sichtbar; keine Aktionen (Zulassen/Ablehnen/Löschen)
+
+### 4.9.5 Zurückziehen
+- [ ] Öffnen Sie den Zurückziehen-Link aus der jüngsten Mail an einen zugelassenen Gast
+- [ ] **Erwartet**: Seite zeigt Termin und Button; erst der Klick zieht zurück
+- [ ] **Erwartet**: Gastanmeldung ist gelöscht; Gast erhält „Ihre Anmeldung wurde zurückgezogen“, die Admin-Empfängerliste eine Benachrichtigung
+- [ ] **Erwartet**: Ein erneuter Aufruf oder ein älterer Link meldet „ungültig oder abgelaufen“; Abgelehnte können nicht zurückziehen
+
+### 4.9.6 Termin ändern und löschen
+- [ ] Ändern Sie als Admin Datum, Uhrzeit, Ort oder Sichtbarkeit eines Termins mit offenen/zugelassenen Gastanmeldungen
+- [ ] **Erwartet**: Hinweis „N Gäste betroffen – sie werden nicht automatisch benachrichtigt.“; nach dem Speichern keine Mails
+- [ ] Löschen Sie einen solchen Termin mit aktivierter Option „Gäste per E-Mail über die Absage informieren“
+- [ ] **Erwartet**: Betroffene Gäste erhalten „Termin abgesagt“; Erfolgsmeldung nennt die Zahl; Gastanmeldungen sind gelöscht
+- [ ] Löschen Sie einen weiteren solchen Termin mit deaktivierter Option
+- [ ] **Erwartet**: Keine Absage-Mails; Termin und Gastanmeldungen sind gelöscht
+
 ## 5. News-Verwaltung
 
 ### 5.1 News-Artikel erstellen
@@ -428,6 +481,7 @@ Testen Sie die Validierung bei der Profilveränderung:
   - [ ] Speicherdauer
   - [ ] Betroffenenrechte
   - [ ] Kontakt für Datenschutzfragen
+  - [ ] Abschnitt „Gastanmeldung zu Terminen“ (Löschfristen, Rechtsgrundlage); Link aus dem Gastanmeldungsformular springt dorthin
 - [ ] **Erwartet**: Cookie-Banner wird angezeigt (falls Cookies verwendet)
 
 ### 7.5 Cookie-Banner (falls vorhanden)

@@ -282,7 +282,7 @@ export function PollFormModal({
               {pollData.options.map((opt, index) => (
                 <div key={optionKeys[index] ?? index}>
                   <div className="flex items-center gap-2">
-                    <span className="text-gray-400 text-sm w-6 text-right">{index + 1}.</span>
+                    <span className="text-muted text-sm w-6 text-right">{index + 1}.</span>
                     <input
                       type="text"
                       value={opt.text}
@@ -318,7 +318,7 @@ export function PollFormModal({
                       type="button"
                       onClick={() => removeOption(index)}
                       disabled={pollData.options.length <= 2 || isSubmitting}
-                      className="px-2 py-1 text-red-500 hover:text-red-700 disabled:opacity-30"
+                      className="px-2 py-1 text-red-700 hover:text-red-700 disabled:opacity-30"
                       title="Entfernen"
                       aria-label={`Option ${index + 1} entfernen`}
                     >

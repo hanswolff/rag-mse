@@ -1,0 +1,21 @@
+Subject: Gastanmeldung zurückgezogen: {{guestName}} – {{eventTitle}}
+
+Hallo,
+
+ein zugelassener Gast hat seine Anmeldung zurückgezogen.
+
+Gast: {{guestName}}
+E-Mail: {{guestEmail}}
+
+Termin: {{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Zum Termin:
+{{eventUrl}}
+
+Alle Gastanmeldungen im Adminbereich:
+{{adminUrl}}
+
+{{appName}}

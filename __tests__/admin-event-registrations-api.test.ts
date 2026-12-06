@@ -18,13 +18,17 @@ describe("/api/admin/events/[id]/registrations", () => {
   });
 
   it("returns members and guests for an event", async () => {
-    (prisma.event.findUnique as jest.Mock).mockResolvedValueOnce({ id: "event-1" });
+    (prisma.event.findUnique as jest.Mock).mockResolvedValueOnce({
+      date: new Date("2099-01-01T00:00:00Z"),
+      timeFrom: "10:00",
+      guestRegistrations: [
+        { id: "guest-1", name: "Gast A", vote: "VIELLEICHT", source: "ADMIN", status: "APPROVED", decidedBy: null },
+        { id: "guest-2", name: "Gast B", vote: "JA", source: "SELF", status: "PENDING", decidedBy: null },
+      ],
+    });
     (prisma.user.findMany as jest.Mock).mockResolvedValueOnce([
       { id: "user-1", name: "Max", email: "max@example.com", votes: [{ vote: "JA" }] },
       { id: "user-2", name: "Eva", email: "eva@example.com", votes: [] },
-    ]);
-    (prisma.guestRegistration.findMany as jest.Mock).mockResolvedValueOnce([
-      { id: "guest-1", name: "Gast A", vote: "VIELLEICHT" },
     ]);
 
     const response = await GET(new NextRequest("http://localhost:3000/api/admin/events/event-1/registrations"), {
@@ -37,7 +41,22 @@ describe("/api/admin/events/[id]/registrations", () => {
       { userId: "user-1", name: "Max", vote: "JA" },
       { userId: "user-2", name: "Eva", vote: null },
     ]);
-    expect(json.guests).toEqual([{ id: "guest-1", name: "Gast A", vote: "VIELLEICHT" }]);
+    expect(json.guests).toEqual([
+      { id: "guest-1", name: "Gast A", vote: "VIELLEICHT", source: "ADMIN", status: "APPROVED", decidedByName: null, decidable: false },
+      { id: "guest-2", name: "Gast B", vote: "JA", source: "SELF", status: "PENDING", decidedByName: null, decidable: true },
+    ]);
+    expect(json.pendingGuestCount).toBe(1);
+  });
+
+  it("returns 404 for an unknown event", async () => {
+    (prisma.event.findUnique as jest.Mock).mockResolvedValueOnce(null);
+    (prisma.user.findMany as jest.Mock).mockResolvedValueOnce([]);
+
+    const response = await GET(new NextRequest("http://localhost:3000/api/admin/events/missing/registrations"), {
+      params: Promise.resolve({ id: "missing" }),
+    });
+
+    expect(response.status).toBe(404);
   });
 
   it("upserts member registration", async () => {

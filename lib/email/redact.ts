@@ -3,6 +3,8 @@ const SENSITIVE_LINK_PATHS = [
   "einladung",
   "anmeldung",
   "benachrichtigungen/abmelden",
+  "gastanmeldung/bestaetigen",
+  "gastanmeldung/zurueckziehen",
 ];
 
 const SENSITIVE_LINK_PATTERN = new RegExp(
@@ -69,4 +71,28 @@ export function parseSensitiveTokens(value: string | null | undefined): string[]
   } catch {
     return [];
   }
+}
+
+export const ANONYMIZED_GUEST_EMAIL_PLACEHOLDER = "[entfernt – Gastanmeldung – Aufbewahrungsfrist abgelaufen]";
+
+const SMTP_STATUS_CODE_PATTERN = /\b([45]\d{2})\b/;
+
+export function anonymizeEmailError(lastError: string): string {
+  const code = SMTP_STATUS_CODE_PATTERN.exec(lastError)?.[1];
+  return code ? `SMTP-Statuscode ${code}` : ANONYMIZED_GUEST_EMAIL_PLACEHOLDER;
+}
+
+export function maskEmailAddress(address: string): string {
+  const at = address.lastIndexOf("@");
+  return at > 0 ? `${address[0]}***${address.slice(at)}` : "***";
+}
+
+const EMAIL_ADDRESS_IN_TEXT_PATTERN = /[^\s<>()\[\]"',;:]+@[^\s<>()\[\]"',;:]+/g;
+
+export function maskEmailAddressesInText(text: string): string {
+  return text.replace(EMAIL_ADDRESS_IN_TEXT_PATTERN, maskEmailAddress);
+}
+
+export function isAnonymizedGuestEmail(email: { toRecipients: string }): boolean {
+  return email.toRecipients === ANONYMIZED_GUEST_EMAIL_PLACEHOLDER;
 }

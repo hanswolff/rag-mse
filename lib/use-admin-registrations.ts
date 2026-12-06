@@ -1,8 +1,10 @@
 import { FormEvent, useState, useEffect, useCallback } from "react";
-import { VoteType } from "@prisma/client";
+import { GuestRegistrationSource, GuestRegistrationStatus, VoteType } from "@prisma/client";
 import type { Vote, EditableRegistration } from "@/components/voting-results";
 import type { EventWithVotes } from "@/lib/use-event-detail";
 import { useConfirmDialog } from "@/components/confirm-dialog";
+import { GUEST_REGISTRATIONS_CHANGED_EVENT } from "@/lib/guest-registration-labels";
+import type { ReviewableGuestRegistration } from "@/lib/use-guest-registration-review";
 
 interface AdminMemberRegistration {
   userId: string;
@@ -10,15 +12,16 @@ interface AdminMemberRegistration {
   vote: VoteType | null;
 }
 
-interface AdminGuestRegistration {
-  id: string;
-  name: string;
+interface AdminGuestRegistration extends ReviewableGuestRegistration {
   vote: VoteType;
+  source: GuestRegistrationSource;
 }
 
 interface AdminRegistrations {
   members: AdminMemberRegistration[];
   guests: AdminGuestRegistration[];
+  pendingGuestCount: number;
+  activeGuestCount: number;
 }
 
 interface UseAdminRegistrationsParams {
@@ -26,6 +29,7 @@ interface UseAdminRegistrationsParams {
   event: EventWithVotes | null;
   fetchEvent: (id: string) => Promise<void>;
   isAdminUser: boolean;
+  canRead?: boolean;
 }
 
 /**
@@ -37,6 +41,7 @@ export function useAdminRegistrations({
   event,
   fetchEvent,
   isAdminUser,
+  canRead = isAdminUser,
 }: UseAdminRegistrationsParams) {
   const confirm = useConfirmDialog();
   const [registrations, setRegistrations] = useState<AdminRegistrations | null>(null);
@@ -70,13 +75,13 @@ export function useAdminRegistrations({
   }, []);
 
   useEffect(() => {
-    if (!isAdminUser) {
+    if (!canRead) {
       setRegistrations(null);
       setIsLoading(false);
       return;
     }
     void fetchRegistrations(eventId);
-  }, [eventId, isAdminUser, fetchRegistrations]);
+  }, [eventId, canRead, fetchRegistrations]);
 
   useEffect(() => {
     if (!success) return;
@@ -134,7 +139,7 @@ export function useAdminRegistrations({
 
       await Promise.all([fetchEvent(event.id), fetchRegistrations(event.id)]);
       setSuccess(
-        addMode === "member" ? "Mitgliedsanmeldung gespeichert" : "Gastanmeldung gespeichert"
+        addMode === "member" ? "Mitgliedsanmeldung gespeichert" : "Gast gespeichert"
       );
       closeAddModal();
     } catch (err: unknown) {
@@ -155,7 +160,9 @@ export function useAdminRegistrations({
     const confirmationMessage =
       registration.type === "member"
         ? `Teilnahmeanmeldung von "${registration.name}" wirklich entfernen?`
-        : `Gastanmeldung "${registration.name}" wirklich entfernen?`;
+        : registration.selfRegistered
+          ? `Gastanmeldung "${registration.name}" wirklich entfernen? Der Gast wird nicht benachrichtigt.`
+          : `Gast "${registration.name}" wirklich entfernen?`;
 
     if (!await confirm({
       message: confirmationMessage,
@@ -168,15 +175,17 @@ export function useAdminRegistrations({
     setSuccess("");
 
     try {
-      const response = await fetch(`/api/admin/events/${event.id}/registrations`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          registration.type === "member"
-            ? { type: "member", userId: registration.userId }
-            : { type: "guest", name: registration.name }
-        ),
-      });
+      const response = registration.type === "guest" && registration.selfRegistered
+        ? await fetch(`/api/admin/gastanmeldungen/${registration.id}`, { method: "DELETE" })
+        : await fetch(`/api/admin/events/${event.id}/registrations`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(
+              registration.type === "member"
+                ? { type: "member", userId: registration.userId }
+                : { type: "guest", name: registration.name }
+            ),
+          });
       const json = await response.json();
 
       if (!response.ok) {
@@ -184,8 +193,15 @@ export function useAdminRegistrations({
       }
 
       await Promise.all([fetchEvent(event.id), fetchRegistrations(event.id)]);
+      if (registration.type === "guest" && registration.selfRegistered) {
+        window.dispatchEvent(new Event(GUEST_REGISTRATIONS_CHANGED_EVENT));
+      }
       setSuccess(
-        registration.type === "member" ? "Mitgliedsanmeldung entfernt" : "Gastanmeldung entfernt"
+        registration.type === "member"
+          ? "Mitgliedsanmeldung entfernt"
+          : registration.selfRegistered
+            ? "Gastanmeldung entfernt"
+            : "Gast entfernt"
       );
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Ein Fehler ist aufgetreten");
@@ -224,7 +240,7 @@ export function useAdminRegistrations({
               name: member.name,
             },
           })),
-        ...registrations.guests.map((guest) => ({
+        ...registrations.guests.filter((guest) => guest.status === GuestRegistrationStatus.APPROVED).map((guest) => ({
           id: `guest-${guest.id}`,
           vote: guest.vote,
           user: {
@@ -233,10 +249,16 @@ export function useAdminRegistrations({
           },
           registration: {
             type: "guest" as const,
+            id: guest.id,
             name: guest.name,
+            selfRegistered: guest.source === GuestRegistrationSource.SELF,
           },
         })),
       ]
+    : [];
+
+  const selfGuestRegistrations = registrations
+    ? registrations.guests.filter((guest) => guest.source === GuestRegistrationSource.SELF)
     : [];
 
   const unregisteredMembers = registrations
@@ -250,6 +272,9 @@ export function useAdminRegistrations({
     success,
     editableVotes,
     unregisteredMembers,
+    selfGuestRegistrations,
+    pendingGuestCount: registrations?.pendingGuestCount ?? 0,
+    activeGuestCount: registrations?.activeGuestCount ?? 0,
     isAddModalOpen,
     addVote,
     addMode,

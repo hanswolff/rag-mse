@@ -54,3 +54,7 @@ scripts-dist/
 # Playwright-Artefakte (lokale E2E-Kernsuite)
 test-results/
 playwright-report/
+
+# Von Next.js generiert (next dev/build/typegen); Inhalt wechselt je nach Befehl.
+# deploy.sh erzeugt sie per `next typegen` vor dem Typecheck neu.
+next-env.d.ts

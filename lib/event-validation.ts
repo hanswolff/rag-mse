@@ -22,7 +22,8 @@ import {
 } from "./event-description";
 import { describeAllowedEventTypes } from "./event-types";
 import { createValidationContext } from "./validation-context";
-import { getVisibilityErrorMessage, parseVisibility } from "./visibility";
+import { getVisibilityErrorMessage, parseVisibility, Visibility } from "./visibility";
+import { GUEST_REGISTRATION_REQUIRES_PUBLIC_ERROR } from "./guest-registration";
 import type { ValidationContext, ValidationResult } from "./validation-context";
 
 // Re-export validation functions for backward compatibility with tests
@@ -41,6 +42,7 @@ export interface CreateEventRequest {
   cost?: string | null;
   capacity?: number | string;
   visibility: string;
+  guestRegistrationOpen?: unknown;
   visible?: unknown;
 }
 
@@ -57,6 +59,7 @@ export interface UpdateEventRequest {
   cost?: string | null;
   capacity?: number | string;
   visibility?: string;
+  guestRegistrationOpen?: unknown;
   visible?: unknown;
 }
 
@@ -109,6 +112,14 @@ function validateVisibilityField(ctx: ValidationContext, request: CreateEventReq
     if (required) ctx.addError("visibility", "Sichtbarkeitsstufe ist erforderlich");
   } else if (!parseVisibility(request.visibility)) {
     ctx.addError("visibility", getVisibilityErrorMessage("Sichtbarkeitsstufe"));
+  }
+}
+
+export const GUEST_REGISTRATION_OPEN_TYPE_ERROR = "Gastanmeldungen geöffnet muss Ja oder Nein sein";
+
+function validateGuestRegistrationOpenField(ctx: ValidationContext, value: unknown): void {
+  if (value !== undefined && typeof value !== "boolean") {
+    ctx.addError("guestRegistrationOpen", GUEST_REGISTRATION_OPEN_TYPE_ERROR);
   }
 }
 
@@ -193,6 +204,11 @@ export function validateCreateEventRequest(request: CreateEventRequest): Validat
   }
 
   validateVisibilityField(ctx, request, true);
+  validateGuestRegistrationOpenField(ctx, request.guestRegistrationOpen);
+
+  if (request.guestRegistrationOpen === true && parseVisibility(request.visibility) && request.visibility !== Visibility.PUBLIC) {
+    ctx.addError("guestRegistrationOpen", GUEST_REGISTRATION_REQUIRES_PUBLIC_ERROR);
+  }
 
   return ctx.toResult();
 }
@@ -255,6 +271,7 @@ export function validateUpdateEventRequest(request: UpdateEventRequest): Validat
   }
 
   validateVisibilityField(ctx, request, false);
+  validateGuestRegistrationOpenField(ctx, request.guestRegistrationOpen);
 
   if (timeFrom !== undefined && timeTo !== undefined && timeFrom !== "" && timeTo !== "") {
     if (validateTimeFormat(timeFrom) && validateTimeFormat(timeTo) && !isTimeRangeValid(timeFrom, timeTo)) {

@@ -84,7 +84,7 @@ export default function AdminPollsPage() {
         {polls.length === 0 ? (
           <div className="card empty-state">
             <p className="text-gray-500 text-lg font-medium">Keine Umfragen vorhanden</p>
-            <p className="text-gray-400 text-sm mt-1">Erstellen Sie eine neue Umfrage</p>
+            <p className="text-muted text-sm mt-1">Erstellen Sie eine neue Umfrage</p>
           </div>
         ) : (
           <div className="space-y-4">

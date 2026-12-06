@@ -22,14 +22,18 @@ if (!existsSync(buildIdPath)) {
 
 const tempDir = mkdtempSync(path.join(tmpdir(), "rag-mse-e2e-"));
 const databaseUrl = `file:${path.join(tempDir, "e2e.db")}`;
+const mailDir = process.env.E2E_MAIL_DIR?.trim() || undefined;
+const MAIL_DIR_PREFIX = "rag-mse-e2e-mails-";
 
 const env: NodeJS.ProcessEnv = {
   ...process.env,
   DATABASE_URL: databaseUrl,
   AUSSCHREIBUNGEN_DIR: path.join(tempDir, "ausschreibungen"),
   DOCUMENTS_DIR: path.join(tempDir, "documents"),
-  EMAIL_DEV_LOG_DIR: path.join(tempDir, "logs"),
-  EMAIL_DEV_LOG_METHOD: "logger",
+  // Mit E2E_MAIL_DIR (gesetzt in playwright.config.ts) landen Mails zusätzlich als
+  // .eml-Dateien dort, damit Spezifikationen Token-Links daraus lesen können.
+  EMAIL_DEV_LOG_DIR: mailDir ?? path.join(tempDir, "logs"),
+  EMAIL_DEV_LOG_METHOD: mailDir ? "both" : "logger",
   NEXTAUTH_SECRET: "e2e-nextauth-secret-mit-mindestens-32-zeichen-laenge",
   NEXTAUTH_URL: BASE_URL,
   APP_URL: BASE_URL,
@@ -51,6 +55,9 @@ let child: ReturnType<typeof spawn> | null = null;
 function removeTempDir(): void {
   try {
     rmSync(tempDir, { recursive: true, force: true });
+    if (mailDir && path.basename(mailDir).startsWith(MAIL_DIR_PREFIX)) {
+      rmSync(mailDir, { recursive: true, force: true });
+    }
   } catch {
     // Temp-Verzeichnis bestmöglich aufräumen; Rest übernimmt das Betriebssystem.
   }
@@ -76,7 +83,7 @@ async function main(): Promise<void> {
 
   runMigrations(databaseUrl, { quiet: true });
   await seedE2eFixtures(databaseUrl);
-  console.log("E2E-Fixtures angelegt (Admin, Mitglied, Termin, Umfrage).");
+  console.log("E2E-Fixtures angelegt (Admin, Mitglied, Termine, Umfrage).");
 
   const nextBin = path.join(repoRoot, "node_modules", ".bin", "next");
   child = spawn(nextBin, ["start", "-p", String(PORT)], {

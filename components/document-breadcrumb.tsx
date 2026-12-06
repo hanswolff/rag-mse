@@ -33,7 +33,7 @@ export function DocumentBreadcrumb({
       </button>
       {currentDirectory && (
         <>
-          <span className="text-gray-400">›</span>
+          <span className="text-muted">›</span>
           <span className="text-gray-700 font-medium">{currentDirectory.name}</span>
           {showUpButton && (
             <button

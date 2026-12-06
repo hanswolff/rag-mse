@@ -26,6 +26,22 @@ enum VoteType {
   VIELLEICHT
 }
 
+// Herkunft einer GuestRegistration: vom Administrator eingetragen oder per
+// Gastanmeldung selbst abgegeben (CONTEXT.md, ADR 0014).
+enum GuestRegistrationSource {
+  ADMIN
+  SELF
+}
+
+// Zustand einer Gastanmeldung: Unbestätigt, Offen, Zugelassen, Abgelehnt.
+// Vom Administrator eingetragene Gäste sind immer APPROVED.
+enum GuestRegistrationStatus {
+  UNCONFIRMED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum Role {
   SITE_ADMINISTRATOR
   ADMIN
@@ -109,6 +125,7 @@ model User {
   externalEventsCreated ExternalEvent[]
   absences Absence[]
   absencesCreated Absence[] @relation("AbsencesCreated")
+  guestRegistrationsDecided GuestRegistration[] @relation("GuestRegistrationsDecided")
 }
 
 model Event {
@@ -125,6 +142,7 @@ model Event {
   cost        String?
   capacity    Int?
   visibility  Visibility @default(PUBLIC)
+  guestRegistrationOpen Boolean @default(false)
   /// Nur für Image-Rollbacks auf den Stand vor 1.8.0 (ADR 0008); per Trigger synchron, entfällt im Folgerelease.
   visible     Boolean    @default(true)
   createdById String?
@@ -141,17 +159,31 @@ model Event {
 }
 
 model GuestRegistration {
-  id        String   @id @default(cuid())
-  eventId   String
-  name      String
-  vote      VoteType
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                     String                  @id @default(cuid())
+  eventId                String
+  name                   String
+  vote                   VoteType
+  source                 GuestRegistrationSource @default(ADMIN)
+  status                 GuestRegistrationStatus @default(APPROVED)
+  email                  String?
+  phone                  String?
+  rejectionReason        String?
+  confirmedAt            DateTime?
+  decidedAt              DateTime?
+  decidedById            String?
+  confirmTokenHash       String?                 @unique
+  confirmTokenExpiresAt  DateTime?
+  withdrawTokenHash      String?                 @unique
+  withdrawTokenExpiresAt DateTime?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
 
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  decidedBy User? @relation("GuestRegistrationsDecided", fields: [decidedById], references: [id], onDelete: SetNull)
 
-  @@unique([eventId, name])
+  @@unique([eventId, email])
   @@index([eventId])
+  @@index([status])
 }
 
 model ShootingRange {

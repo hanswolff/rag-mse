@@ -1,0 +1,19 @@
+Subject: Neue Gastanmeldung: {{guestName}} – {{eventTitle}}
+
+Hallo,
+
+eine neue Gastanmeldung wartet auf Prüfung.
+
+Gast: {{guestName}}
+E-Mail: {{guestEmail}}
+Telefon: {{guestPhone}}
+
+Termin: {{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Zur Prüfung im Adminbereich:
+{{adminUrl}}
+
+{{appName}}

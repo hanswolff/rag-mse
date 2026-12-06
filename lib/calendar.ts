@@ -1,6 +1,8 @@
 import { appName } from "@/lib/site-config";
+import { formatDateForStorage } from "@/lib/date-picker-utils";
 import {
   addDaysToIsoDate,
+  buildEventDateTime,
   getAppTimeZone,
   getTimeZoneDateParts,
   isTimeRangeValid,
@@ -78,6 +80,36 @@ export function buildCalendarEvent(options: CalendarEventOptions): string {
   ];
 
   return `${lines.map(foldIcsLine).join("\r\n")}\r\n`;
+}
+
+export interface IcsAttachmentEvent {
+  id: string;
+  date: Date;
+  timeFrom: string;
+  timeTo: string;
+  location: string;
+}
+
+export function buildEventIcsAttachment(
+  event: IcsAttachmentEvent,
+  { title = `${appName} Termin`, description = `Termin der ${appName}` }: { title?: string; description?: string } = {}
+): { filename: string; content: string; contentType: string } {
+  const start = buildEventDateTime(event.date, event.timeFrom);
+  const end = buildEventDateTime(event.date, event.timeTo);
+  const safeEnd = end > start ? end : new Date(start.getTime() + 60 * 60 * 1000);
+
+  return {
+    filename: `rag-mse-termin-${formatDateForStorage(event.date)}.ics`,
+    content: buildCalendarEvent({
+      uid: `event-${event.id}@rag-mse`,
+      title,
+      description,
+      location: event.location,
+      start,
+      end: safeEnd,
+    }),
+    contentType: "text/calendar; charset=utf-8; method=PUBLISH",
+  };
 }
 
 export const CALENDAR_FEED_REFRESH = "PT6H";

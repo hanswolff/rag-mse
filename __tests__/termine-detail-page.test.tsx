@@ -62,13 +62,11 @@ jest.mock("@/lib/use-event-management", () => ({
     isModalOpen: false,
     handleCreateEvent: jest.fn(),
     handleUpdateEvent: jest.fn(),
-    handleDeleteEvent: jest.fn(),
     startEditingEvent: jest.fn(),
     cancelEditingEvent: jest.fn(),
     handleGeocode: jest.fn(),
-    handleUseLatestDescription: jest.fn(),
+    startEventFromTemplate: jest.fn(),
     handlePublishEvent: jest.fn(),
-    isLoadingLatestDescription: false,
     openCreateModal: jest.fn(),
     closeModal: jest.fn(),
   }),
@@ -288,6 +286,69 @@ describe("EventDetailPage", () => {
 
     expect(screen.getByText("12 Plätze")).toBeInTheDocument();
     expect(screen.queryByText(/belegt/)).not.toBeInTheDocument();
+  });
+
+  describe("Gastanmeldung", () => {
+    async function renderWithGuestRegistration(guestRegistration: "open" | "closed" | null) {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => buildEventResponse({ votes: undefined, voteCounts: undefined, guestRegistration }),
+      });
+
+      await act(async () => {
+        render(<EventDetailPage params={Promise.resolve({ id: "1" })} />);
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByText("Laden…")).not.toBeInTheDocument();
+      });
+    }
+
+    function logOut() {
+      mockSessionState.data = null as never;
+      mockSessionState.status = "unauthenticated";
+    }
+
+    it("shows the guest registration form to visitors without login when it is open", async () => {
+      logOut();
+      await renderWithGuestRegistration("open");
+
+      expect(screen.getByRole("heading", { name: "Gastanmeldung" })).toBeInTheDocument();
+      expect(screen.getByRole("form", { name: "Gastanmeldung" })).toBeInTheDocument();
+      expect(screen.queryByText("Gastanmeldung geschlossen")).not.toBeInTheDocument();
+    });
+
+    it("shows the closed note once the guest registration window has passed", async () => {
+      logOut();
+      await renderWithGuestRegistration("closed");
+
+      expect(screen.getByText("Gastanmeldung geschlossen")).toBeInTheDocument();
+      expect(screen.queryByRole("form", { name: "Gastanmeldung" })).not.toBeInTheDocument();
+    });
+
+    it("shows nothing about guest registration when it was never opened", async () => {
+      logOut();
+      await renderWithGuestRegistration(null);
+
+      expect(screen.queryByRole("heading", { name: "Gastanmeldung" })).not.toBeInTheDocument();
+    });
+
+    it("hides the guest registration form from logged-in users", async () => {
+      await renderWithGuestRegistration("open");
+
+      expect(screen.queryByRole("form", { name: "Gastanmeldung" })).not.toBeInTheDocument();
+    });
+
+    it("hides the guest registration while the session is still loading", async () => {
+      // Vor dem Laden der Session ist data noch null — das Formular darf für
+      // eingeloggte Benutzer nicht kurz aufblitzen.
+      mockSessionState.data = null as never;
+      mockSessionState.status = "loading";
+      await renderWithGuestRegistration("open");
+
+      expect(screen.queryByRole("heading", { name: "Gastanmeldung" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("form", { name: "Gastanmeldung" })).not.toBeInTheDocument();
+    });
   });
 
   it("displays back link to events list", async () => {
@@ -939,6 +1000,73 @@ describe("EventDetailPage", () => {
         "/api/admin/events/1/registrations",
         expect.objectContaining({ method: "POST" })
       );
+    });
+  });
+
+  describe("Gastanmeldungen im Adminbereich", () => {
+    function mockAdminEvent(role: string) {
+      const futureDate = new Date();
+      futureDate.setDate(futureDate.getDate() + 5);
+      mockSessionState.data = { user: { id: "admin-1", email: "admin@example.com", role } };
+
+      mockFetch.mockImplementation(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/admin/events/1/registrations")) {
+          return {
+            ok: true,
+            json: async () => ({
+              members: [],
+              pendingGuestCount: 1,
+              guests: [
+                { id: "g1", name: "Offener Gast", vote: "JA", source: "SELF", status: "PENDING", email: "offen@example.com", phone: null, rejectionReason: null, decidable: true, createdAt: "2026-12-01T10:00:00.000Z", confirmedAt: null, decidedAt: null, decidedByName: null },
+                { id: "g2", name: "Zugelassener Gast", vote: "JA", source: "SELF", status: "APPROVED", email: "zu@example.com", phone: null, rejectionReason: null, decidable: true, createdAt: "2026-12-01T10:00:00.000Z", confirmedAt: null, decidedAt: null, decidedByName: null },
+                { id: "g3", name: "Admin Gast", vote: "VIELLEICHT", source: "ADMIN", status: "APPROVED", email: null, phone: null, rejectionReason: null, decidable: false, createdAt: "2026-12-01T10:00:00.000Z", confirmedAt: null, decidedAt: null, decidedByName: null },
+              ],
+            }),
+          } as Response;
+        }
+        if (url.includes("/api/events/1")) {
+          return {
+            ok: true,
+            json: async () => buildEventResponse({
+              id: "1",
+              date: futureDate.toISOString(),
+              capacity: 10,
+              votes: [],
+              voteCounts: { JA: 1, NEIN: 0, VIELLEICHT: 1 },
+            }),
+          } as Response;
+        }
+        return new Promise(() => {});
+      });
+    }
+
+    it("zeigt Administratoren „+N offen“, die Statusliste mit Kontaktdaten und nur Zugelassene als Teilnehmer", async () => {
+      mockAdminEvent("ADMIN");
+
+      await act(async () => {
+        render(<EventDetailPage params={Promise.resolve({ id: "1" })} />);
+      });
+
+      expect(await screen.findByRole("heading", { name: "Gastanmeldungen" })).toBeInTheDocument();
+      expect(screen.getByText(/1 von 10 Plätzen belegt.*· \+1 offen/)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Anmeldestand \(.*, \+1 offen\)/ })).toBeInTheDocument();
+      expect(screen.getByText("offen@example.com")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Offener Gast: zulassen" })).toBeInTheDocument();
+      expect(screen.getByText("Zugelassener Gast (Gast)")).toBeInTheDocument();
+      expect(screen.queryByText("Offener Gast (Gast)")).not.toBeInTheDocument();
+      expect(screen.getByText("Admin Gast (Gast)")).toBeInTheDocument();
+    });
+
+    it("zeigt Prüfern die Gastanmeldungen ohne Aktionen", async () => {
+      mockAdminEvent("AUDITOR");
+
+      await act(async () => {
+        render(<EventDetailPage params={Promise.resolve({ id: "1" })} />);
+      });
+
+      expect(await screen.findByText("offen@example.com")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /zulassen|ablehnen/ })).not.toBeInTheDocument();
     });
   });
 });

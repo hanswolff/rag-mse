@@ -1,8 +1,10 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { hash } from "bcryptjs";
+import { seedContrastFixtures } from "./contrast-fixtures";
 import {
   E2E_ADMIN,
+  E2E_GASTTERMIN,
   E2E_MITGLIED,
   E2E_TERMIN,
   E2E_UMFRAGE,
@@ -13,7 +15,8 @@ const BCRYPT_SALT_ROUNDS = 10;
 
 // Seedet die Wegwerf-Datenbank der E2E-Suite: je ein aktiviertes Admin- und
 // Mitgliedskonto, ein sichtbarer zukünftiger Termin und eine LIVE-Umfrage
-// mit zwei Optionen (shortCode = poll.id, wie es die Publish-Route setzt).
+// mit zwei Optionen (shortCode = poll.id, wie es die Publish-Route setzt) sowie
+// ein öffentlicher Termin mit geöffneter Gastanmeldung.
 export async function seedE2eFixtures(databaseUrl: string): Promise<void> {
   const adapter = new PrismaBetterSqlite3({ url: databaseUrl });
   const prisma = new PrismaClient({ adapter });
@@ -53,6 +56,19 @@ export async function seedE2eFixtures(databaseUrl: string): Promise<void> {
       },
     });
 
+    await prisma.event.create({
+      data: {
+        title: E2E_GASTTERMIN.title,
+        date: terminDatumInZukunft(14),
+        timeFrom: E2E_GASTTERMIN.timeFrom,
+        timeTo: E2E_GASTTERMIN.timeTo,
+        location: E2E_GASTTERMIN.location,
+        description: E2E_GASTTERMIN.description,
+        visibility: "PUBLIC",
+        guestRegistrationOpen: true,
+      },
+    });
+
     const poll = await prisma.poll.create({
       data: {
         // 8-stellige Kurz-ID wie aus generatePollId(), statt cuid-Default
@@ -74,6 +90,9 @@ export async function seedE2eFixtures(databaseUrl: string): Promise<void> {
       where: { id: poll.id },
       data: { shortCode: poll.id },
     });
+    if (process.env.E2E_CONTRAST_AUDIT === "true") {
+      await seedContrastFixtures(prisma);
+    }
   } finally {
     await prisma.$disconnect();
   }

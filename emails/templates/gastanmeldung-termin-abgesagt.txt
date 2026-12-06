@@ -1,0 +1,19 @@
+Subject: Termin abgesagt: {{eventTitle}} – {{appName}}
+
+Hallo {{guestName}},
+
+leider müssen wir Ihnen mitteilen, dass der folgende Termin, zu dem Sie sich als Gast angemeldet haben, abgesagt wurde:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Ihre Gastanmeldung zu diesem Termin ist damit hinfällig; wir haben sie gelöscht. Sie müssen nichts weiter tun.
+
+Bei Fragen erreichen Sie uns über das Kontaktformular:
+
+{{contactUrl}}
+
+Mit freundlichen Grüßen
+{{appName}}

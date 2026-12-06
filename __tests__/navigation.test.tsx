@@ -357,4 +357,63 @@ describe("Navigation", () => {
       expect(screen.queryByLabelText(/offene Ausschreibungen/)).not.toBeInTheDocument();
     });
   });
+
+  describe("Badge für offene Gastanmeldungen", () => {
+    const originalFetch = global.fetch;
+
+    afterEach(() => {
+      global.fetch = originalFetch;
+    });
+
+    function mockFetch(pending: number) {
+      const fetchMock = jest.fn((url: string): Promise<{ ok: boolean; json: () => Promise<unknown> }> =>
+        Promise.resolve({
+          ok: true,
+          json: async () => (url === "/api/admin/gastanmeldungen/anzahl" ? { pending } : { current: [], historical: [], polls: [] }),
+        })
+      );
+      global.fetch = fetchMock as unknown as typeof fetch;
+      return fetchMock;
+    }
+
+    it("zeigt Prüfern die Anzahl offener Gastanmeldungen am Menüeintrag", async () => {
+      (useSession as jest.Mock).mockReturnValue({ data: mockAuditorSession, status: "authenticated" });
+      const fetchMock = mockFetch(3);
+
+      render(<Navigation />);
+
+      await waitFor(() => {
+        expect(screen.getAllByLabelText("3 offene Gastanmeldungen").length).toBeGreaterThan(0);
+      });
+      expect(fetchMock).toHaveBeenCalledWith("/api/admin/gastanmeldungen/anzahl", { cache: "no-store" });
+      expect(
+        screen.getAllByRole("link", { name: /Gastanmeldungen/ }).every((link) => link.getAttribute("href") === "/admin/gastanmeldungen")
+      ).toBe(true);
+    });
+
+    it("aktualisiert das Badge nach einer Entscheidung", async () => {
+      (useSession as jest.Mock).mockReturnValue({ data: mockAuditorSession, status: "authenticated" });
+      const fetchMock = mockFetch(3);
+      render(<Navigation />);
+      await waitFor(() => expect(screen.getAllByLabelText("3 offene Gastanmeldungen").length).toBeGreaterThan(0));
+
+      fetchMock.mockImplementation((url: string) =>
+        Promise.resolve({ ok: true, json: async () => (url.includes("gastanmeldungen") ? { pending: 1 } : { current: [] }) })
+      );
+      window.dispatchEvent(new Event("guest-registrations-changed"));
+
+      await waitFor(() => expect(screen.getAllByLabelText("1 offene Gastanmeldungen").length).toBeGreaterThan(0));
+    });
+
+    it("fragt für Mitglieder keine Gastanmeldungen ab", async () => {
+      (useSession as jest.Mock).mockReturnValue({ data: mockSession, status: "authenticated" });
+      const fetchMock = mockFetch(3);
+
+      render(<Navigation />);
+
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      expect(fetchMock).not.toHaveBeenCalledWith("/api/admin/gastanmeldungen/anzahl", expect.anything());
+      expect(screen.queryByRole("link", { name: /Gastanmeldungen/ })).not.toBeInTheDocument();
+    });
+  });
 });

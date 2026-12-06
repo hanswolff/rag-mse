@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           "/benachrichtigungen",
           "/einladung/",
           "/anmeldung/",
+          "/gastanmeldung/",
           "/api/",
         ],
       },

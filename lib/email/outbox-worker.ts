@@ -9,10 +9,17 @@ import { getWorkerConfig, getSmtpConfig, getSmtpTimeouts, getDevModeSmtpConfig }
 import { classifyEmailError } from "./error-classification";
 import { isDevModeEnabled, logEmailInDevMode } from "./dev-mode";
 import { parseRecipients, parseStoredAttachments, getNextRetryTimeForTransientFailure } from "./utils";
-import { parseSensitiveTokens, restoreSensitiveLinkTokens } from "./redact";
+import { maskEmailAddressesInText, parseSensitiveTokens, restoreSensitiveLinkTokens } from "./redact";
+import { isGuestRegistrationEmailTemplate } from "./guest-templates";
 import { createIntervalWorker } from "../worker-runtime";
 
 const SENT_UPDATE_MAX_ATTEMPTS = 3;
+
+// Empfänger (`to`) maskiert lib/logger.ts für jede Logzeile; Fehlertexte sind Freitext
+// und werden nur hier nach Adressen durchsucht.
+function errorForLog(email: { template: string }, message: string): string {
+  return isGuestRegistrationEmailTemplate(email.template) ? maskEmailAddressesInText(message) : message;
+}
 
 let currentWorkerInstanceId: string | null = null;
 
@@ -233,7 +240,7 @@ async function scheduleRetryOrFail(claimedEmail: ClaimedOutgoingEmail, error: un
       outboxId: claimedEmail.id,
       template: claimedEmail.template,
       to: claimedEmail.toRecipients,
-      error: classified.message,
+      error: errorForLog(claimedEmail, classified.message),
       attemptCount: claimedEmail.attemptCount,
       nextAttemptAt: nextAttemptAt.toISOString(),
     });
@@ -256,7 +263,7 @@ async function scheduleRetryOrFail(claimedEmail: ClaimedOutgoingEmail, error: un
     outboxId: claimedEmail.id,
     template: claimedEmail.template,
     to: claimedEmail.toRecipients,
-    error: classified.message,
+    error: errorForLog(claimedEmail, classified.message),
     attemptCount: claimedEmail.attemptCount,
     firstQueuedAt: claimedEmail.firstQueuedAt.toISOString(),
   });

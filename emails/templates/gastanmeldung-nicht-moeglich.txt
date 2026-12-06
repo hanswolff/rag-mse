@@ -1,0 +1,21 @@
+Subject: Gastanmeldung nicht möglich – {{appName}}
+
+Hallo,
+
+für diese E-Mail-Adresse wurde erneut eine Gastanmeldung zu folgendem Termin abgeschickt:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Ihre Anmeldung zu diesem Termin wurde bereits abgelehnt. Eine erneute Anmeldung ist nicht möglich.
+
+Bei Fragen erreichen Sie uns über das Kontaktformular:
+
+{{contactUrl}}
+
+Falls Sie diese Anmeldung nicht abgeschickt haben, können Sie diese E-Mail ignorieren.
+
+Mit freundlichen Grüßen
+{{appName}}

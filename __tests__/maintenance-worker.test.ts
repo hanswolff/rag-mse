@@ -9,6 +9,15 @@ jest.mock("@/lib/logger", () =>
   jest.requireActual<typeof import("./helpers/logger-mock")>("./helpers/logger-mock").mockLogger,
 );
 
+jest.mock("@/lib/guest-registration-retention", () => ({
+  applyGuestRetention: jest.fn().mockResolvedValue({
+    deletedUnconfirmedGuestRegistrations: 6,
+    deletedUnapprovedGuestRegistrations: 7,
+    anonymizedGuestRegistrations: 8,
+    anonymizedGuestEmails: 9,
+  }),
+}));
+
 const mockedPrisma = prisma as unknown as {
   outgoingEmail: { updateMany: jest.Mock };
   passwordReset: { deleteMany: jest.Mock };
@@ -111,6 +120,10 @@ describe("runMaintenanceCleanup", () => {
       deletedInvitations: 1,
       deletedReminderDispatches: 4,
       deletedAbsences: 5,
+      deletedUnconfirmedGuestRegistrations: 6,
+      deletedUnapprovedGuestRegistrations: 7,
+      anonymizedGuestRegistrations: 8,
+      anonymizedGuestEmails: 9,
     });
   });
 });

@@ -43,7 +43,10 @@ Mutex bliebe für immer gesperrt.
 - **Interaktive Transaktionen enthalten nur DB-Zugriffe.** Template-Rendering,
   Dateizugriffe, bcrypt-Hashing, Mailversand vorher erledigen — jede Wartezeit darin
   hält alle anderen Anfragen des Prozesses an (`lib/email-sender.ts` trennt dafür
-  `renderTemplateEmail` von `enqueueRenderedEmail`).
+  `renderTemplateEmail` von `enqueueRenderedEmail`). Synchrones Einsetzen der
+  Variablen in eine vorab geladene Vorlage (`createTemplateEmailRenderer`) wartet auf
+  nichts und darf in der Transaktion laufen — etwa um die Empfänger erst dort zu
+  ermitteln (`lib/guest-registration-cancellation.ts`).
 - Durchsatz: SQLite schreibt ohnehin seriell, better-sqlite3 arbeitet synchron — die
   Sperre kostet einen Microtask je Abfrage. Lesezugriffe warten jetzt auch auf offene
   Transaktionen; bei kurzen Transaktionen ist das nicht messbar.

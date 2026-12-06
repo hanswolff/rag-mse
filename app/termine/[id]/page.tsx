@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, use } from "react";
+import { useCallback, useEffect, use } from "react";
 import { useSession } from "next-auth/react";
 import { formatDate, formatTime } from "@/lib/date-utils";
 import { VotingResults } from "@/components/voting-results";
 import { EventMap } from "@/components/event-map";
 import { EventFormModal } from "@/components/event-form-modal";
-import { canManageAdminArea } from "@/lib/role-utils";
+import { canAccessAdminArea, canManageAdminArea } from "@/lib/role-utils";
 import { VOTE_OPTIONS } from "@/lib/vote-utils";
 import { VoteButtonGroup } from "@/components/vote-button-group";
 import { BackLink } from "@/components/back-link";
@@ -25,6 +25,10 @@ import { EventTypeBadge } from "@/components/event-type-badge";
 import { PollCard } from "@/components/poll-card";
 import { pluralize } from "@/lib/pluralization";
 import { formatOccupancy } from "@/lib/registration-count";
+import { GuestRegistrationForm } from "@/components/guest-registration-form";
+import { GuestRegistrationReviewList, GuestRejectionDialog } from "@/components/guest-registration-review";
+import { useGuestRegistrationReview } from "@/lib/use-guest-registration-review";
+import { formatPendingGuests } from "@/lib/guest-registration-labels";
 
 function getOpenStreetMapUrl(latitude: number, longitude: number): string {
   return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=15/${latitude}/${longitude}`;
@@ -32,8 +36,9 @@ function getOpenStreetMapUrl(latitude: number, longitude: number): string {
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const isAdminUser = session ? canManageAdminArea(session.user) : false;
+  const canReadAdmin = session ? canAccessAdminArea(session.user) : false;
   const eventManagement = useEventManagement({ enforceAdminRedirect: false, enabled: isAdminUser });
 
   const {
@@ -52,7 +57,16 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     event,
     fetchEvent,
     isAdminUser,
+    canRead: canReadAdmin,
   });
+
+  const refreshAdminRegistrations = adminRegistrations.refresh;
+  const refreshAfterGuestDecision = useCallback(
+    () => Promise.all([fetchEvent(id), refreshAdminRegistrations()]).then(() => undefined),
+    [fetchEvent, id, refreshAdminRegistrations]
+  );
+  const guestReview = useGuestRegistrationReview(refreshAfterGuestDecision);
+  const pendingGuestsLabel = canReadAdmin ? formatPendingGuests(adminRegistrations.pendingGuestCount) : "";
 
   const attendance = useAttendanceVote({
     event,
@@ -64,8 +78,6 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   });
 
   const eventPolls = useEventPolls(id, session ?? null);
-
-  const refreshAdminRegistrations = adminRegistrations.refresh;
 
   useEffect(() => {
     if (eventManagement.success && !eventManagement.isModalOpen) {
@@ -171,6 +183,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     {session && event.voteCounts && (
                       <p className="text-gray-700 mt-1">
                         {formatOccupancy(event.voteCounts, event.capacity)}
+                        {pendingGuestsLabel && ` · ${pendingGuestsLabel}`}
                       </p>
                     )}
                   </div>
@@ -201,6 +214,25 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     Zur Anmeldung bitte einloggen
                   </a>
                 </div>
+              </section>
+            )}
+
+            {sessionStatus === "unauthenticated" && event.guestRegistration && (
+              <section className="card" aria-labelledby="gastanmeldung-heading">
+                <h2 id="gastanmeldung-heading" className="text-2xl font-bold text-gray-900 mb-4">
+                  Gastanmeldung
+                </h2>
+                {event.guestRegistration === "open" ? (
+                  <>
+                    <p className="text-gray-600 mb-4">
+                      Sie haben kein Benutzerkonto? Dann melden Sie sich hier als Gast an. Nach der Bestätigung
+                      Ihrer E-Mail-Adresse prüft ein Administrator Ihre Anmeldung.
+                    </p>
+                    <GuestRegistrationForm eventId={event.id} />
+                  </>
+                ) : (
+                  <p className="text-gray-600">Gastanmeldung geschlossen</p>
+                )}
               </section>
             )}
 
@@ -253,6 +285,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     <VotingResults
                       votes={isAdminUser ? adminRegistrations.editableVotes : event.votes}
                       voteCounts={event.voteCounts}
+                      countSuffix={pendingGuestsLabel}
                       isAdmin={isAdminUser}
                       onAddVote={
                         isAdminUser && adminRegistrations.registrations && !adminRegistrations.isLoading
@@ -268,6 +301,26 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     />
                   )}
                 </div>
+              </section>
+            )}
+
+            {canReadAdmin && adminRegistrations.selfGuestRegistrations.length > 0 && (
+              <section className="card" aria-labelledby="gastanmeldungen-heading">
+                <h2 id="gastanmeldungen-heading" className="text-2xl font-bold text-gray-900 mb-4">
+                  Gastanmeldungen
+                </h2>
+                <AlertBox type="success" message={guestReview.success} className="mb-4" />
+                <AlertBox
+                  type="error"
+                  message={guestReview.rejection.registration ? "" : guestReview.error}
+                  className="mb-4"
+                />
+                <GuestRegistrationReviewList
+                  registrations={adminRegistrations.selfGuestRegistrations}
+                  review={guestReview}
+                  canManage={isAdminUser}
+                  emptyMessage="Keine Gastanmeldungen."
+                />
               </section>
             )}
 
@@ -381,6 +434,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         </form>
       </Modal>
 
+      {isAdminUser && <GuestRejectionDialog review={guestReview} />}
+
       <EventFormModal
         isOpen={eventManagement.isModalOpen}
         onClose={eventManagement.closeModal}
@@ -396,8 +451,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         isGeocoding={eventManagement.isGeocoding}
         onGeocode={eventManagement.handleGeocode}
         geocodeSuccess={eventManagement.geocodeSuccess}
-        onUseLastEvent={eventManagement.handleUseLatestDescription}
-        isLoadingLastEvent={eventManagement.isLoadingLatestDescription}
+        activeGuestCount={adminRegistrations.activeGuestCount}
       />
     </main>
   );

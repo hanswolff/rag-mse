@@ -39,7 +39,7 @@ export function GermanTimePicker({ id, value, onChange, onBlur, error, label, ti
     <div>
       {label && (
         <label htmlFor={id} className="form-label">
-          {label} {required && <span className="text-red-500">*</span>}
+          {label} {required && <span className="text-red-700">*</span>}
         </label>
       )}
       <div className="relative">
@@ -55,7 +55,7 @@ export function GermanTimePicker({ id, value, onChange, onBlur, error, label, ti
           timeCaption="Uhrzeit"
           dateFormat="HH:mm"
           placeholderText="HH:MM"
-          className={`form-input w-full pl-10 ${showCheckmark ? 'pr-8 border-green-500 focus:border-green-500' : ''} ${error ? 'border-red-500' : ''}`}
+          className={`form-input w-full pl-10 ${showCheckmark ? 'pr-8 border-green-700 focus:border-green-700' : ''} ${error ? 'border-red-500' : ''}`}
           required={required}
           disabled={disabled}
           ariaDescribedBy={errorId}
@@ -65,7 +65,7 @@ export function GermanTimePicker({ id, value, onChange, onBlur, error, label, ti
         <FiClock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         {showCheckmark && (
           <span
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 pointer-events-none"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-green-700 pointer-events-none"
             aria-hidden="true"
           >
             &#10003;

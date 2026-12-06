@@ -1,0 +1,21 @@
+Subject: Bitte loggen Sie sich mit Ihrem Konto ein – {{appName}}
+
+Hallo,
+
+für diese E-Mail-Adresse wurde eine Gastanmeldung zu folgendem Termin abgeschickt:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Zu dieser E-Mail-Adresse gibt es bereits ein Benutzerkonto. Bitte loggen Sie sich ein und melden Sie sich dort zum Termin an:
+
+{{eventUrl}}
+
+Falls Sie Ihr Passwort vergessen haben, können Sie es auf der Login-Seite zurücksetzen.
+
+Falls Sie diese Anmeldung nicht abgeschickt haben, können Sie diese E-Mail ignorieren.
+
+Mit freundlichen Grüßen
+{{appName}}

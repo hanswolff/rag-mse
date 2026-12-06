@@ -23,7 +23,13 @@ import {
 import { MAX_EVENT_DESCRIPTION_BYTES } from "@/lib/event-description";
 import { EVENT_TYPE_OPTIONS } from "@/lib/event-types";
 import { EMPTY_EVENT_FORM } from "@/lib/event-form-defaults";
+import { Visibility } from "@/lib/visibility";
+import { formatAffectedGuestsHint } from "@/lib/guest-registration-labels";
 import type { NewEvent } from "@/types";
+
+const GUEST_RELEVANT_FIELDS = ["date", "timeFrom", "timeTo", "location", "visibility"] as const satisfies readonly (keyof NewEvent)[];
+
+const AFFECTED_GUESTS_HINT_ID = "event-affected-guests-hint";
 
 interface EventFormModalProps {
   isOpen: boolean;
@@ -40,8 +46,7 @@ interface EventFormModalProps {
   isGeocoding?: boolean;
   onGeocode?: () => void;
   geocodeSuccess?: boolean;
-  onUseLastEvent?: () => void;
-  isLoadingLastEvent?: boolean;
+  activeGuestCount?: number;
 }
 
 export function EventFormModal({
@@ -59,8 +64,7 @@ export function EventFormModal({
   isGeocoding = false,
   onGeocode,
   geocodeSuccess = false,
-  onUseLastEvent,
-  isLoadingLastEvent = false,
+  activeGuestCount = 0,
 }: EventFormModalProps) {
   const crossFieldErrors = useCrossFieldValidation(eventFormSchema, {
     date: eventData.date,
@@ -79,12 +83,27 @@ export function EventFormModal({
     return crossFieldErrors.timeTo?.includes("nach") ? crossFieldErrors.timeTo : null;
   }, [crossFieldErrors, eventData.timeFrom, eventData.timeTo]);
 
-  const handleGeocode = () => {
-    if (onGeocode) onGeocode();
+  const isPublic = eventData.visibility === Visibility.PUBLIC;
+
+  const affectedGuestsHint =
+    isEditing &&
+    initialEventData &&
+    activeGuestCount > 0 &&
+    GUEST_RELEVANT_FIELDS.some((field) => eventData[field] !== initialEventData[field])
+      ? formatAffectedGuestsHint(activeGuestCount)
+      : null;
+
+  const handleVisibilityChange = (visibility: Visibility) => {
+    const closesGuestRegistration = !isEditing && visibility !== Visibility.PUBLIC;
+    setEventData({
+      ...eventData,
+      visibility,
+      guestRegistrationOpen: closesGuestRegistration ? false : eventData.guestRegistrationOpen,
+    });
   };
 
-  const handleUseLastEvent = () => {
-    if (onUseLastEvent) onUseLastEvent();
+  const handleGeocode = () => {
+    if (onGeocode) onGeocode();
   };
 
   const handleSelectRange = (range: ShootingRange, locationLabel: string) => {
@@ -114,10 +133,11 @@ export function EventFormModal({
       title={isEditing ? "Termin bearbeiten" : "Neuen Termin erstellen"}
       size="2xl"
       submitLabel={isEditing ? "Aktualisieren" : "Erstellen"}
+      submitDescribedBy={affectedGuestsHint ? AFFECTED_GUESTS_HINT_ID : undefined}
     >
       {({ getFieldError, handleChange, handleBlur, isValidAndTouched, combinedErrors }) => {
         const geocodeBorderClass = geocodeSuccess
-          ? "border-green-500 focus:border-green-500"
+          ? "border-green-700 focus:border-green-700"
           : combinedErrors.latitude || combinedErrors.longitude
           ? "border-red-500 focus:border-red-500"
           : "";
@@ -286,18 +306,6 @@ export function EventFormModal({
                 <label id="modal-description-label" className="form-label mb-0">
                   Beschreibung *
                 </label>
-                {!isEditing && onUseLastEvent && (
-                  <button
-                    type="button"
-                    onClick={handleUseLastEvent}
-                    disabled={isSubmitting || isLoadingLastEvent}
-                    className="text-xs px-2 py-1 border border-gray-300 rounded text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isLoadingLastEvent
-                      ? "Lade…"
-                      : "Daten vom letzten Termin übernehmen"}
-                  </button>
-                )}
               </div>
               <RichTextEditor
                 labelId="modal-description-label"
@@ -319,10 +327,37 @@ export function EventFormModal({
             <VisibilitySelect
               id="modal-visibility"
               value={eventData.visibility}
-              onChange={(visibility) => handleChange("visibility", visibility)}
+              onChange={handleVisibilityChange}
               disabled={isSubmitting}
               help="Termine „Nur für Mitglieder“ sehen nur eingeloggte Benutzer, verborgene nur der Adminbereich."
             />
+
+            <div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="modal-guest-registration-open"
+                  type="checkbox"
+                  checked={eventData.guestRegistrationOpen}
+                  onChange={(e) => handleChange("guestRegistrationOpen", e.target.checked)}
+                  className="form-checkbox"
+                  disabled={isSubmitting || (!isPublic && !eventData.guestRegistrationOpen)}
+                  aria-describedby="guest-registration-open-help"
+                />
+                <label htmlFor="modal-guest-registration-open" className="text-base text-gray-700">
+                  Gastanmeldungen geöffnet
+                </label>
+              </div>
+              <p id="guest-registration-open-help" className="form-help">
+                {isPublic
+                  ? "Gäste ohne Konto können sich bis Terminbeginn selbst anmelden; ein Administrator lässt sie zu."
+                  : "Nur bei öffentlichen Terminen möglich. Solange der Termin nicht öffentlich ist, bleibt die Gastanmeldung geschlossen."}
+              </p>
+              {getFieldError("guestRegistrationOpen") && (
+                <p className="form-help text-red-600">{getFieldError("guestRegistrationOpen")}</p>
+              )}
+            </div>
+
+            <AlertBox id={AFFECTED_GUESTS_HINT_ID} type="warning" message={affectedGuestsHint} announce={false} />
           </>
         );
       }}

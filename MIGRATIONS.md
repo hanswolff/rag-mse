@@ -51,6 +51,43 @@ pnpm run db:push
 
 ## Migrationshistorie
 
+### 20261206_guest_registration_self_service
+
+Grundlage der Gastanmeldung (Release 1.9.0, `docs/adr/0014-gastanmeldung-ohne-konto-im-bestehenden-gastmodell.md`):
+
+- `Event.guestRegistrationOpen` (`BOOLEAN NOT NULL DEFAULT false`) per `ADD COLUMN`; die
+  Tabelle `Event` wird bewusst nicht neu angelegt, damit die `visible`-Trigger aus
+  `20261019_event_visibility` erhalten bleiben.
+- `GuestRegistration` wird nach dem Prisma-Standardmuster neu angelegt (Tabelle neu, Daten
+  kopieren, umbenennen) und erhält `source` (`ADMIN` | `SELF`, Default `ADMIN`), `status`
+  (`UNCONFIRMED` | `PENDING` | `APPROVED` | `REJECTED`, Default `APPROVED`), `email`,
+  `phone`, `rejectionReason`, `confirmedAt`, `decidedAt`, `decidedById` (`ON DELETE SET
+  NULL`), `confirmTokenHash`/`confirmTokenExpiresAt` und
+  `withdrawTokenHash`/`withdrawTokenExpiresAt` (Token-Hashes eindeutig).
+- Der Unique-Index `(eventId, name)` entfällt, neu ist `(eventId, email)`; mehrere `NULL`
+  sind in SQLite erlaubt. Namensgleichheit prüft nur noch die Admin-Eintragung, und zwar
+  unter den `ADMIN`-Einträgen. Neu ist ein Index auf `status`.
+
+**Backfill:** Alle bestehenden Gäste werden `source = 'ADMIN'`, `status = 'APPROVED'`; sie
+hat ein Administrator eingetragen.
+
+**Rollback:** Ein Rückweg auf das Image 1.8.1 läuft mit dem neuen Schema weiter. Der alte
+Code kennt die neuen Spalten nicht, und neue Gäste, die er anlegt, erhalten über die
+Spalten-Defaults `ADMIN`/`APPROVED`. Einschränkungen bis zum erneuten Vorwärts-Deploy:
+
+- Die Admin-Eintragung von Gästen schlägt im alten Code **immer** fehl (HTTP 500). Ihr
+  `upsert` über den entfallenen Schlüssel `(eventId, name)` erzeugt in Prisma 7
+  `INSERT … ON CONFLICT ("eventId", "name")`, und ohne passenden Unique-Index bricht SQLite
+  mit P2039 ab („ON CONFLICT clause does not match any PRIMARY KEY or UNIQUE constraint“).
+  Doppelte Einträge entstehen dabei nicht. Gäste erst nach dem Vorwärts-Deploy eintragen.
+- Das Löschen eines Gastes nach Namen (`deleteMany` über `eventId` und `name`) trifft im
+  alten Code auch gleichnamige Gastanmeldungen (`source = 'SELF'`) desselben Termins und
+  löscht sie unwiderruflich mit. Während eines Rollbacks keine Gäste löschen, wenn es zum
+  Termin Gastanmeldungen gibt.
+- Sobald Gastanmeldungen (`source = 'SELF'`) existieren, zählt und zeigt der alte Code sie
+  unabhängig vom Zustand wie admin-erfasste Gäste, also auch unbestätigte und abgelehnte.
+  Neue Gastanmeldungen entstehen in dieser Zeit nicht, weil das alte Image kein Formular hat.
+
 ### 20261030_absence_created_by
 
 Ergänzt die Tabelle `Absence` (Abwesenheit) um `createdById` („eingetragen von“, nullable,

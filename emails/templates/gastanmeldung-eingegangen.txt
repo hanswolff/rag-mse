@@ -1,0 +1,19 @@
+Subject: Ihre Gastanmeldung ist eingegangen – {{appName}}
+
+Hallo {{guestName}},
+
+vielen Dank für die Bestätigung. Ihre Anmeldung zu folgendem Termin ist eingegangen:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Ein Administrator prüft Ihre Anmeldung. Über die Entscheidung informieren wir Sie per E-Mail.
+
+Möchten Sie Ihre Anmeldung zurückziehen, nutzen Sie bitte diesen Link:
+
+{{withdrawUrl}}
+
+Mit freundlichen Grüßen
+{{appName}}

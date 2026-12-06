@@ -4,6 +4,8 @@ interface AlertBoxProps {
   onDismiss?: () => void;
   className?: string;
   persistent?: boolean;
+  announce?: boolean;
+  id?: string;
 }
 
 const variantStyles = {
@@ -18,15 +20,16 @@ const ariaConfig = {
   warning: { role: "status" as const, "aria-live": "polite" as const },
 };
 
-export function AlertBox({ type, message, onDismiss, className, persistent = false }: AlertBoxProps) {
+export function AlertBox({ type, message, onDismiss, className, persistent = false, announce = true, id }: AlertBoxProps) {
   if (!message || (Array.isArray(message) && message.length === 0)) {
-    return persistent ? <div className={className} {...ariaConfig[type]} /> : null;
+    return persistent ? <div id={id} className={className} {...(announce ? ariaConfig[type] : {})} /> : null;
   }
 
   return (
     <div
+      id={id}
       className={`border px-4 py-3 rounded ${variantStyles[type]}${className ? ` ${className}` : ""}`}
-      {...ariaConfig[type]}
+      {...(announce ? ariaConfig[type] : {})}
     >
       {Array.isArray(message) ? (
         <ul className="list-disc list-inside">

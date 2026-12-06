@@ -15,10 +15,25 @@ import { normalizeCapacity, normalizeOptionalText } from "@/lib/event-fields";
 import { VoteType } from "@prisma/client";
 import { countVotes } from "@/lib/event-list-utils";
 import { parsePageNumber, parsePageSize } from "@/lib/api-pagination";
+import {
+  ACTIVE_GUEST_REGISTRATIONS,
+  PARTICIPATING_GUEST_REGISTRATIONS,
+  PENDING_GUEST_REGISTRATIONS,
+  hasEventStarted,
+} from "@/lib/guest-registration";
 
 const ROUTE = "/api/admin/events";
 
 const EVENT_REQUEST_BODY_SIZE = MAX_REQUEST_BODY_SIZE + 128 * 1024;
+
+async function countActiveGuests(eventIds: string[]): Promise<Map<string, number>> {
+  const groups = await prisma.guestRegistration.groupBy({
+    by: ["eventId"],
+    where: { eventId: { in: eventIds }, ...ACTIVE_GUEST_REGISTRATIONS },
+    _count: { _all: true },
+  });
+  return new Map(groups.map((group) => [group.eventId, group._count._all]));
+}
 
 export const GET = withApiErrorHandling(async (request: NextRequest) => {
   await requireAdmin("read");
@@ -35,12 +50,13 @@ export const GET = withApiErrorHandling(async (request: NextRequest) => {
       take: limit,
       include: {
         _count: {
-          select: { votes: true },
+          select: { votes: true, guestRegistrations: { where: PENDING_GUEST_REGISTRATIONS } },
         },
         votes: {
           select: { vote: true },
         },
         guestRegistrations: {
+          where: PARTICIPATING_GUEST_REGISTRATIONS,
           select: { vote: true },
         },
       },
@@ -48,10 +64,15 @@ export const GET = withApiErrorHandling(async (request: NextRequest) => {
     prisma.event.count(),
   ]);
 
-  const formattedEvents = events.map(({ votes, guestRegistrations, ...event }: (typeof events)[number] & { votes: { vote: VoteType }[]; guestRegistrations?: { vote: VoteType }[] }) => ({
+  const activeGuestCounts = await countActiveGuests(events.map((event) => event.id));
+  const now = new Date();
+  const formattedEvents = events.map(({ votes, guestRegistrations, _count, ...event }: (typeof events)[number] & { votes: { vote: VoteType }[]; guestRegistrations?: { vote: VoteType }[] }) => ({
     ...event,
+    _count: { votes: _count.votes },
     date: formatDateForStorage(event.date),
     voteCounts: countVotes(votes, guestRegistrations),
+    pendingGuestCount: hasEventStarted(event, now) ? 0 : _count.guestRegistrations,
+    activeGuestCount: hasEventStarted(event, now) ? 0 : (activeGuestCounts.get(event.id) ?? 0),
   }));
 
   return NextResponse.json({
@@ -78,7 +99,7 @@ export const POST = withApiErrorHandling(async (request: NextRequest) => {
     throw new ValidationError(validation.errors, { fieldErrors: validation.fieldErrors });
   }
 
-  const { date, timeFrom, timeTo, location, description, latitude, longitude, type, title, cost, capacity, visibility } = body;
+  const { date, timeFrom, timeTo, location, description, latitude, longitude, type, title, cost, capacity, visibility, guestRegistrationOpen } = body;
   const sanitizedDescription = sanitizeEventDescriptionHtml(description);
 
   if (!hasEventDescriptionContent(sanitizedDescription)) {
@@ -105,6 +126,7 @@ export const POST = withApiErrorHandling(async (request: NextRequest) => {
       cost: normalizeOptionalText(cost),
       capacity: normalizeCapacity(capacity),
       visibility: parseVisibility(visibility),
+      guestRegistrationOpen: guestRegistrationOpen === true,
       createdById: user.id,
     },
   });

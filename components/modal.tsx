@@ -187,7 +187,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 rounded-md p-1 transition-colors"
+            className="shrink-0 text-muted hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 rounded-md p-1 transition-colors"
             aria-label="Schließen"
           >
             <XIcon className="h-6 w-6" />

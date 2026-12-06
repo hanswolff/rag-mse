@@ -72,7 +72,11 @@ export function Navigation() {
   const showAdminLink = !!session && canAccessAdminArea(session.user);
   const showMemberDocuments = status === "authenticated" && !!session && canReadMemberDocuments(session.user);
 
-  const { openPollsCount, openAusschreibungenCount } = useNavBadges(status, canAccessSelfServiceMenu);
+  const { openPollsCount, openAusschreibungenCount, pendingGuestRegistrationsCount } = useNavBadges(
+    status,
+    canAccessSelfServiceMenu,
+    showAdminLink
+  );
 
   const handleLogout = async () => {
     setIsUserMenuOpen(false);
@@ -153,6 +157,7 @@ export function Navigation() {
                 showAdminLink={showAdminLink}
                 showSelfServiceMenu={canAccessSelfServiceMenu}
                 openPollsCount={openPollsCount}
+                pendingGuestRegistrationsCount={pendingGuestRegistrationsCount}
               />
             </div>
           </div>
@@ -216,6 +221,7 @@ export function Navigation() {
             showSelfServiceMenu={canAccessSelfServiceMenu}
             getLinkClasses={getLinkClasses}
             openPollsCount={openPollsCount}
+            pendingGuestRegistrationsCount={pendingGuestRegistrationsCount}
           />
         </div>
       </div>

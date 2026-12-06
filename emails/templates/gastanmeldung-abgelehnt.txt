@@ -1,0 +1,21 @@
+Subject: Ihre Gastanmeldung wurde abgelehnt – {{appName}}
+
+Hallo {{guestName}},
+
+Ihre Anmeldung als Gast zu folgendem Termin wurde leider abgelehnt:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Begründung:
+
+{{rejectionReason}}
+
+Ihre Daten werden 30 Tage nach dem Termin gelöscht. Bei Fragen erreichen Sie uns über das Kontaktformular:
+
+{{contactUrl}}
+
+Mit freundlichen Grüßen
+{{appName}}

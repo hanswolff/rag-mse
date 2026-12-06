@@ -89,7 +89,7 @@ export default function StandortePage() {
                   {formatAddress(range) && (
                     <p className="text-sm text-gray-600 mt-0.5 truncate">{formatAddress(range)}</p>
                   )}
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="text-xs text-muted mt-0.5">
                     {range.latitude.toFixed(4)}, {range.longitude.toFixed(4)}
                   </p>
                 </div>

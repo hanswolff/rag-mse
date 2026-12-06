@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import TerminePage from "../app/admin/termine/page";
@@ -19,6 +19,7 @@ jest.mock("../lib/use-event-management", () => ({
 }));
 
 import { useEventManagement } from "../lib/use-event-management";
+import { useSession } from "next-auth/react";
 
 describe("TerminePage (Admin)", () => {
   const mockHandlePageChange = jest.fn();
@@ -69,13 +70,13 @@ describe("TerminePage (Admin)", () => {
     isModalOpen: false,
     handleCreateEvent: jest.fn(),
     handleUpdateEvent: jest.fn(),
-    handleDeleteEvent: jest.fn(),
+    deleteEvent: jest.fn(),
+    isDeletingEvent: false,
     startEditingEvent: jest.fn(),
     cancelEditingEvent: jest.fn(),
     handleGeocode: jest.fn(),
-    handleUseLatestDescription: jest.fn(),
+    startEventFromTemplate: jest.fn(),
     handlePublishEvent: jest.fn(),
-    isLoadingLatestDescription: false,
     handlePageChange: mockHandlePageChange,
     openCreateModal: jest.fn(),
     closeModal: jest.fn(),
@@ -83,7 +84,118 @@ describe("TerminePage (Admin)", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(useSession).mockReturnValue({ data: { user: { role: "ADMIN" } }, status: "authenticated" } as ReturnType<typeof useSession>);
     (useEventManagement as jest.Mock).mockReturnValue(defaultHook);
+  });
+
+  it.each(["ADMIN", "SITE_ADMINISTRATOR"])("offers the selected past hidden event as a template for %s", async (role) => {
+    jest.mocked(useSession).mockReturnValue({ data: { user: { role } }, status: "authenticated" } as ReturnType<typeof useSession>);
+    const event = { ...defaultHook.events[0], visibility: "HIDDEN" };
+    jest.mocked(useEventManagement).mockReturnValue({ ...defaultHook, events: [event] } as unknown as ReturnType<typeof useEventManagement>);
+    render(<TerminePage />);
+    await userEvent.click(screen.getByRole("button", { name: "Als Vorlage verwenden" }));
+    expect(defaultHook.startEventFromTemplate).toHaveBeenCalledWith(event);
+  });
+
+  it("does not offer write actions to an auditor", () => {
+    jest.mocked(useSession).mockReturnValue({ data: { user: { role: "AUDITOR" } }, status: "authenticated" } as ReturnType<typeof useSession>);
+    render(<TerminePage />);
+    expect(screen.queryByRole("button", { name: "Als Vorlage verwenden" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Neuen Termin erstellen" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Bearbeiten" })).not.toBeInTheDocument();
+  });
+
+  describe("Lösch-Dialog", () => {
+    function renderWithEvent(overrides: Record<string, unknown>) {
+      const event = { ...defaultHook.events[0], ...overrides };
+      jest.mocked(useEventManagement).mockReturnValue({ ...defaultHook, events: [event] } as unknown as ReturnType<typeof useEventManagement>);
+      render(<TerminePage />);
+    }
+
+    async function openDeleteDialog() {
+      await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
+      return screen.getByRole("dialog");
+    }
+
+    it("bietet bei offenen oder zugelassenen Gästen die Absage-Mail an, standardmäßig eingeschaltet", async () => {
+      renderWithEvent({ activeGuestCount: 3 });
+
+      const dialog = await openDeleteDialog();
+
+      expect(within(dialog).getByText("Betroffen: 3 Gäste mit offener oder zugelassener Gastanmeldung.")).toBeInTheDocument();
+      expect(within(dialog).getByRole("checkbox", { name: "Gäste per E-Mail über die Absage informieren" })).toBeChecked();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Löschen" }));
+      expect(defaultHook.deleteEvent).toHaveBeenCalledWith("1", true);
+    });
+
+    it("löscht ohne Benachrichtigung, wenn die Option abgewählt wird", async () => {
+      renderWithEvent({ activeGuestCount: 1 });
+
+      const dialog = await openDeleteDialog();
+      expect(within(dialog).getByText("Betroffen: 1 Gast mit offener oder zugelassener Gastanmeldung.")).toBeInTheDocument();
+      await userEvent.click(within(dialog).getByRole("checkbox", { name: "Gäste per E-Mail über die Absage informieren" }));
+      await userEvent.click(within(dialog).getByRole("button", { name: "Löschen" }));
+
+      expect(defaultHook.deleteEvent).toHaveBeenCalledWith("1", false);
+    });
+
+    it("zeigt ohne betroffene Gäste (auch bei vergangenen Terminen) keine Option", async () => {
+      renderWithEvent({ activeGuestCount: 0 });
+
+      const dialog = await openDeleteDialog();
+
+      expect(within(dialog).getByText("Möchten Sie diesen Termin wirklich löschen?")).toBeInTheDocument();
+      expect(within(dialog).queryByRole("checkbox")).not.toBeInTheDocument();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Löschen" }));
+      expect(defaultHook.deleteEvent).toHaveBeenCalledWith("1", true);
+    });
+
+    it("setzt den Fokus beim Öffnen auf „Abbrechen“", async () => {
+      renderWithEvent({ activeGuestCount: 2 });
+
+      const dialog = await openDeleteDialog();
+
+      expect(within(dialog).getByRole("button", { name: "Abbrechen" })).toHaveFocus();
+    });
+
+    it("lässt sich während des Löschens weder per Escape noch per Klick daneben oder X schließen", async () => {
+      const event = { ...defaultHook.events[0], activeGuestCount: 2 };
+      const hook = { ...defaultHook, events: [event] };
+      jest.mocked(useEventManagement).mockReturnValue(hook as unknown as ReturnType<typeof useEventManagement>);
+      const { rerender } = render(<TerminePage />);
+      await openDeleteDialog();
+
+      jest.mocked(useEventManagement).mockReturnValue({ ...hook, isDeletingEvent: true } as unknown as ReturnType<typeof useEventManagement>);
+      rerender(<TerminePage />);
+
+      await userEvent.keyboard("{Escape}");
+      await userEvent.click(screen.getByRole("button", { name: "Schließen" }));
+      await userEvent.click(document.body);
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Abbrechen" })).toBeDisabled();
+    });
+
+    it("schließt nach dem Löschen und setzt den Fokus auf die Überschrift", async () => {
+      jest.mocked(defaultHook.deleteEvent).mockResolvedValue(true);
+      renderWithEvent({ activeGuestCount: 0 });
+
+      const dialog = await openDeleteDialog();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Löschen" }));
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.getByRole("heading", { name: "Termine verwalten", level: 1 })).toHaveFocus());
+    });
+
+    it("löscht nichts beim Abbrechen", async () => {
+      renderWithEvent({ activeGuestCount: 2 });
+
+      const dialog = await openDeleteDialog();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Abbrechen" }));
+
+      expect(defaultHook.deleteEvent).not.toHaveBeenCalled();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   it("renders create button before the event list heading", () => {

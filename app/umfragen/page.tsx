@@ -76,7 +76,7 @@ export default function UmfragenPage() {
           {openPolls.length === 0 ? (
             <div className="card empty-state mb-8">
               <p className="text-gray-500 text-lg font-medium">Keine offenen Umfragen</p>
-              <p className="text-gray-400 text-sm mt-1">Neue Umfragen werden hier angezeigt</p>
+              <p className="text-muted text-sm mt-1">Neue Umfragen werden hier angezeigt</p>
             </div>
           ) : (
             <div className="space-y-4 mb-8">

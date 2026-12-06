@@ -95,7 +95,7 @@ export const DirectoryRow = memo(function DirectoryRow({
       <td className="px-3 py-2 text-sm text-gray-600">Verzeichnis</td>
       <td className="px-3 py-2 text-sm text-right text-gray-600">{directory.documentCount} {pluralize(directory.documentCount, "Datei", "Dateien")}</td>
       <td className="px-3 py-2 text-right">
-        {actions || <span className="text-gray-400">-</span>}
+        {actions || <span className="text-muted">-</span>}
       </td>
     </tr>
   );
@@ -193,7 +193,7 @@ export const DocumentRow = memo(function DocumentRow({
           ) : (
             <button
               type="button"
-              className="inline-flex items-center justify-center w-8 h-8 rounded border border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+              className="inline-flex items-center justify-center w-8 h-8 rounded border border-gray-200 bg-gray-100 text-muted cursor-not-allowed"
               aria-label="Vorschau nicht verfügbar"
               title="Vorschau nicht verfügbar"
               disabled

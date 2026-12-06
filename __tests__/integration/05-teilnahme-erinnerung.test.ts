@@ -178,8 +178,8 @@ describe("Teilnahmeanmeldung Gast (POST/DELETE /api/admin/events/[id]/registrati
     );
     expect(first.status).toBe(200);
 
-    // Die Route ist als Upsert definiert: derselbe Name legt keinen zweiten
-    // Datensatz an, sondern ersetzt den Wert (Unique-Constraint eventId+name).
+    // Derselbe Name legt keinen zweiten Admin-Eintrag an, sondern ersetzt den Wert.
+    // Die Namensgleichheit prüft die Route (ADR 0014), nicht mehr die Datenbank.
     const second = await postAdminRegistration(
       apiRequest("POST", `/api/admin/events/${event.id}/registrations`, {
         body: { type: "guest", name: "Gast Müller", vote: "VIELLEICHT" },
@@ -192,23 +192,6 @@ describe("Teilnahmeanmeldung Gast (POST/DELETE /api/admin/events/[id]/registrati
     expect(guests).toHaveLength(1);
     expect(guests[0].name).toBe("Gast Müller");
     expect(guests[0].vote).toBe("VIELLEICHT");
-  });
-
-  it("erzwingt die Einmaligkeitsregel auf DB-Ebene (Unique-Constraint eventId+name)", async () => {
-    const event = await createEvent();
-    await prisma.guestRegistration.create({
-      data: { eventId: event.id, name: "Gast Schröder", vote: "JA" },
-    });
-
-    await expect(
-      prisma.guestRegistration.create({
-        data: { eventId: event.id, name: "Gast Schröder", vote: "NEIN" },
-      })
-    ).rejects.toMatchObject({ code: "P2002" });
-
-    expect(
-      await prisma.guestRegistration.count({ where: { eventId: event.id, name: "Gast Schröder" } })
-    ).toBe(1);
   });
 
   it("löscht eine Gastanmeldung wieder", async () => {

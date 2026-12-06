@@ -11,6 +11,11 @@ import { formatDateForStorage } from "@/lib/date-picker-utils";
 import { logResourceNotFound } from "@/lib/logger";
 import { createShootingRangeLookup, getEventLocationDisplay, getRangeNameFromLocation } from "@/lib/event-location";
 import { countVotes } from "@/lib/event-list-utils";
+import {
+  PARTICIPATING_GUEST_REGISTRATIONS,
+  getGuestRegistrationAvailability,
+  type GuestRegistrationAvailability,
+} from "@/lib/guest-registration";
 
 type EventWithVotes = {
   id: string;
@@ -26,6 +31,8 @@ type EventWithVotes = {
   cost: string | null;
   capacity: number | null;
   visibility: Visibility;
+  guestRegistrationOpen: boolean;
+  guestRegistration: GuestRegistrationAvailability;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -75,6 +82,7 @@ export const GET = withApiErrorHandling(async (
       cost: true,
       capacity: true,
       visibility: true,
+      guestRegistrationOpen: true,
       createdById: true,
       createdAt: true,
       updatedAt: true,
@@ -91,6 +99,7 @@ export const GET = withApiErrorHandling(async (
         },
       },
       guestRegistrations: {
+        where: PARTICIPATING_GUEST_REGISTRATIONS,
         select: {
           id: true,
           name: true,
@@ -111,6 +120,7 @@ export const GET = withApiErrorHandling(async (
       cost: true,
       capacity: true,
       visibility: true,
+      guestRegistrationOpen: true,
       createdById: true,
       createdAt: true,
       updatedAt: true,
@@ -151,6 +161,7 @@ export const GET = withApiErrorHandling(async (
   const formattedEvent = {
     ...event,
     date: formatDateForStorage(event.date),
+    guestRegistration: getGuestRegistrationAvailability(event, new Date()),
   };
   const rangeName = getRangeNameFromLocation(event.location);
   const range = await prisma.shootingRange.findUnique({

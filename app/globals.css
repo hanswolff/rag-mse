@@ -42,7 +42,9 @@
 }
 
 :root {
+  color-scheme: light;
   --background: #f6f7f9;
+  --text-muted: #4b5563;
   --foreground: #1b1f23;
   --brand-blue-900: #13202d;
   --brand-red-500: #c8102e;
@@ -66,19 +68,37 @@ html {
   scrollbar-gutter: stable;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #e2e8f0;
-  }
-}
-
 body {
   color: var(--foreground);
   background: var(--background);
 }
 
 @layer components {
+  .text-muted {
+    color: var(--text-muted);
+  }
+
+  .honeypot-field {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .pagination-control {
+    @apply rounded-md border border-gray-500 bg-white px-3 py-2 text-center text-base text-brand-blue-900 sm:px-4;
+  }
+
+  .pagination-control:hover {
+    @apply bg-brand-blue-50;
+  }
+
+  .pagination-control:disabled,
+  .pagination-control[aria-disabled="true"] {
+    @apply cursor-not-allowed border-gray-500 bg-gray-100 text-gray-600;
+  }
+
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-base font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 focus:ring-offset-2 focus:ring-offset-white disabled:opacity-60 disabled:cursor-not-allowed bg-brand-red-600 text-white hover:bg-brand-red-700;
   }
@@ -187,15 +207,15 @@ body {
   }
 
   .form-input {
-    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-md bg-white text-gray-900 placeholder:text-gray-400 placeholder:italic focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 placeholder:text-gray-600 placeholder:italic focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .form-select {
-    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .form-textarea {
-    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-md bg-white text-gray-900 placeholder:text-gray-400 placeholder:italic focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base resize-y disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply w-full px-3 py-2.5 sm:py-2 border border-gray-500 rounded-md bg-white text-gray-900 placeholder:text-gray-600 placeholder:italic focus:outline-none focus:ring-2 focus:ring-blue-500/40 text-base sm:text-base resize-y disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .form-help {
@@ -218,12 +238,28 @@ body {
     @apply bg-gray-200 text-gray-700;
   }
 
+  .guest-status-unconfirmed {
+    @apply bg-gray-200 text-gray-700;
+  }
+
+  .guest-status-pending {
+    @apply bg-amber-100 text-amber-800;
+  }
+
+  .guest-status-approved {
+    @apply bg-green-100 text-green-800;
+  }
+
+  .guest-status-rejected {
+    @apply bg-red-100 text-red-800;
+  }
+
   .external-event-kind-badge {
     @apply bg-brand-red-50 text-brand-red-800;
   }
 
   .form-checkbox {
-    @apply h-5 w-5 rounded border-gray-300 text-brand-red-700 focus:ring-brand-red-600 disabled:opacity-50;
+    @apply h-5 w-5 rounded border-gray-500 text-brand-red-700 focus:ring-brand-red-600 disabled:opacity-50;
   }
 
   .upload-dropzone {
@@ -561,7 +597,9 @@ body {
 
 .calendar-shell .fc .fc-button-primary:focus,
 .calendar-shell .fc .fc-button-primary:not(:disabled).fc-button-active:focus {
-  box-shadow: 0 0 0 0.2rem rgb(200 16 46 / 0.3);
+  outline: 2px solid var(--brand-red-500);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
 }
 
 .calendar-shell .fc .fc-col-header-cell-cushion,
@@ -570,6 +608,15 @@ body {
 .calendar-shell .fc .fc-list-day-side-text {
   color: #2d4359;
   font-weight: 600;
+}
+
+.calendar-shell .fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+
+.calendar-shell .fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 .calendar-shell .fc .fc-timegrid-axis-cushion {
@@ -853,4 +900,10 @@ body {
   .calendar-entered-by {
     @apply text-sm text-gray-500;
   }
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-red-500);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
 }

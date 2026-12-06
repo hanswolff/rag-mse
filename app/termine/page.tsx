@@ -47,7 +47,7 @@ export default async function TerminePage({
           <div className="card empty-state">
             <EmptyCalendarIllustration className="empty-state-icon" />
             <p className="text-gray-500 text-base sm:text-lg font-medium">Keine Termine gefunden</p>
-            <p className="text-gray-400 text-sm mt-1">Neue Termine werden hier angezeigt</p>
+            <p className="text-muted text-sm mt-1">Neue Termine werden hier angezeigt</p>
           </div>
         ) : (
           <div className="space-y-4 sm:space-y-6">

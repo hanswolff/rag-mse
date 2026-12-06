@@ -1,0 +1,21 @@
+Subject: Ihre Anmeldung wurde zurückgezogen – {{appName}}
+
+Hallo {{guestName}},
+
+Ihre Anmeldung als Gast zu folgendem Termin wurde zurückgezogen:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Ihre Anmeldung haben wir gelöscht. Möchten Sie doch teilnehmen, können Sie sich auf der Terminseite erneut anmelden, solange die Gastanmeldung geöffnet ist:
+
+{{eventUrl}}
+
+Falls Sie Ihre Anmeldung nicht selbst zurückgezogen haben, erreichen Sie uns über das Kontaktformular:
+
+{{contactUrl}}
+
+Mit freundlichen Grüßen
+{{appName}}

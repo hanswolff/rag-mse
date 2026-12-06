@@ -2,6 +2,10 @@
 
 Legende: [ ] offen, [x] erledigt
 
+- [x] Websiteweite Kontrastprüfung: Pagination, Texte, Formulare und Fokuszustände bei heller/dunkler Systemeinstellung verbessern – siehe `.scratch/kontrastpruefung/design.md`
+
+- [x] Termine als Vorlage verwenden: eigenständigen neuen Termin aus einem bestehenden oder vergangenen Termin vorbelegen, Datum leer lassen und bisherige Übernahme des letzten Termins ablösen – siehe `.scratch/termin-als-vorlage/design.md`
+
 - [ ] Im ersten Release nach 1.8.0: Spalte `Event.visible` samt Triggern `Event_visible_sync_insert`/`_update` per Migration entfernen und aus `schema.prisma` streichen (bis dahin nur für Image-Rollbacks auf den Stand vor 1.8.0, ADR 0008)
 - [x] Administratoren verwalten Abwesenheiten anderer Benutzer: anlegen, ändern, löschen und umhängen, mit „Eingetragen von“ (`Absence.createdById`), Benutzerauswahl im Kalender und ergänzter Datenschutzerklärung; Prüfer bleibt lesend – siehe `.scratch/abwesenheiten-admin/` (Version 1.8.1)
 - [x] Vereinskalender `/kalender` (Monat, Woche, Liste) mit Sichtbarkeitsstufe für Termine (öffentlich / nur für Mitglieder / verborgen), Fremdterminen (`/admin/fremdtermine`), Abwesenheiten (nur für sich selbst sowie Administratoren und Prüfer sichtbar, Löschung 30 Tage nach Ende), Kollisionshinweisen und öffentlichem iCal-Abo `/kalender.ics` – siehe `.scratch/kalender/` und ADR 0013 (Version 1.8.0)

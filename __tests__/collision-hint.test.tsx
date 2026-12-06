@@ -48,6 +48,7 @@ const EVENT: NewEvent = {
   cost: "",
   capacity: "",
   visibility: "PUBLIC",
+  guestRegistrationOpen: false,
 };
 
 describe("formatCollisionHint", () => {

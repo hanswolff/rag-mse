@@ -3,6 +3,7 @@ import { logError, logInfo } from "@/lib/logger";
 import { PRUNED_ATTACHMENTS_MARKER } from "@/lib/email/types";
 import { createIntervalWorker } from "@/lib/worker-runtime";
 import { deleteExpiredAbsences } from "@/lib/absence-service";
+import { applyGuestRetention, type GuestRetentionResult } from "@/lib/guest-registration-retention";
 
 // Aufbewahrungsgrenzen (Code-Review): E-Mail-Anhänge (base64 inline) und
 // verbrauchte/abgelaufene Token-Zeilen wachsen sonst unbegrenzt.
@@ -15,7 +16,7 @@ function daysAgo(days: number, now: Date): Date {
   return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 }
 
-export interface MaintenanceResult {
+export interface MaintenanceResult extends GuestRetentionResult {
   clearedAttachments: number;
   clearedSensitiveTokens: number;
   deletedPasswordResets: number;
@@ -76,6 +77,7 @@ export async function runMaintenanceCleanup(now: Date = new Date()): Promise<Mai
   });
 
   const deletedAbsences = await deleteExpiredAbsences(now);
+  const guestRetention = await applyGuestRetention(now);
 
   return {
     clearedAttachments: clearedAttachments.count,
@@ -84,6 +86,7 @@ export async function runMaintenanceCleanup(now: Date = new Date()): Promise<Mai
     deletedInvitations: deletedInvitations.count,
     deletedReminderDispatches: deletedReminderDispatches.count,
     deletedAbsences,
+    ...guestRetention,
   };
 }
 
@@ -92,13 +95,7 @@ const maintenanceWorker = createIntervalWorker({
   getIntervalMs: () => MAINTENANCE_INTERVAL_MS,
   tick: async () => {
     const result = await runMaintenanceCleanup();
-    const total =
-      result.clearedAttachments +
-      result.clearedSensitiveTokens +
-      result.deletedPasswordResets +
-      result.deletedInvitations +
-      result.deletedReminderDispatches +
-      result.deletedAbsences;
+    const total = Object.values(result).reduce((sum, count) => sum + count, 0);
     if (total > 0) {
       logInfo("maintenance_cleanup_completed", "Maintenance cleanup completed", { ...result });
     }

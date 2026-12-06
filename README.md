@@ -65,7 +65,7 @@ Die Anwendung läuft unter `http://localhost:3000`.
 
 Eine kleine Chromium-Kernsuite unter `e2e/` prüft die wichtigsten Klickpfade
 (öffentliche Seiten, Login, Teilnahmeanmeldung, Termin-Anlage durch Admin,
-Umfrage-Abstimmung) gegen den lokal gestarteten Production-Build mit einer
+Umfrage-Abstimmung, Gastanmeldung mit Bestätigung und Zulassung) gegen den lokal gestarteten Production-Build mit einer
 frischen Wegwerf-SQLite in einem Temp-Verzeichnis. Sie läuft **manuell/lokal**
 und ist bewusst **kein** Deploy-Gate (`deploy.sh` bleibt unberührt).
 
@@ -85,6 +85,18 @@ pnpm test:e2e
 Der Testlauf startet und stoppt die App selbst (`next start` auf Port 3900);
 `data/prod.db` und `dev.db` werden nie angefasst. Fehlt der Build, bricht die
 Suite mit dem Hinweis „erst pnpm build ausführen“ ab.
+
+### Websiteweite Kontrastprüfung
+
+`pnpm test:contrast` prüft den vorhandenen Production-Build mit axe-core in Chromium
+bei heller und dunkler Systemeinstellung. Der separate Lauf erfasst öffentliche
+Seiten, Mitglieder- und Adminbereich, Verwaltungsformulare sowie aktive und
+inaktive Pagination einschließlich Hover und Tastaturfokus. Zusätzliche Testdaten
+und gültige Test-Token werden ausschließlich in der Wegwerf-SQLite angelegt.
+JSON-Berichte und Desktop-/Mobilaufnahmen liegen unter `test-results/`.
+Bild- und Verlaufsflächen, die axe nicht eindeutig bewerten kann, benötigen eine
+ergänzende Sichtprüfung. Die Prüfung bleibt außerhalb der kleinen E2E-Kernsuite
+und der Deployment-Gates.
 
 ### Datenbank-Seed (initialer Site-Administrator)
 
@@ -800,7 +812,7 @@ TZ="Europe/Berlin"                             # Default: Europe/Berlin
 - Rollenbasierte Zugriffskontrolle (`SITE_ADMINISTRATOR`, `ADMIN`, `AUDITOR`, `MEMBER`)
 - Passwort zurücksetzen per E-Mail-Token
 - Passwort ändern für eingeloggte Mitglieder
-- Einladungseinlösung über Token-Link (keine öffentliche Registrierung)
+- Einladungseinlösung über Token-Link (keine öffentliche Registrierung von Konten; Ausnahme ohne Konto: Gastanmeldung zu Terminen)
 - Schutzmechanismen: Rate Limiting und Origin/Referer-Prüfung für schreibende API-Requests
 
 ### Termine
@@ -816,6 +828,15 @@ TZ="Europe/Berlin"                             # Default: Europe/Berlin
 - Teilnahmeanmeldung (Ja/Nein/Vielleicht) nur für eingeloggte Benutzer
 - Eine Teilnahmeanmeldung pro Mitglied pro Termin, inklusive Rückzug der eigenen Teilnahmeanmeldung
 - Ergebnisse der Teilnahmeanmeldungen nur für eingeloggte Benutzer sichtbar
+
+### Gastanmeldung zu Terminen
+
+- Gäste ohne Konto melden sich auf der Termin-Detailseite selbst an (Name, E-Mail, Telefon optional); nur bei *Öffentlich*-Terminen mit Schalter „Gastanmeldungen geöffnet“ und bis Terminbeginn (ADR 0014)
+- Neutrale Formular-Antwort, E-Mail-Bestätigung per Link (`/gastanmeldung/bestaetigen/[token]`, Button statt GET), Zurückziehen bis Terminbeginn (`/gastanmeldung/zurueckziehen/[token]`); Spamschutz per Rate-Limit, Honeypot und Mindest-Ausfüllzeit
+- Prüfung unter `/admin/gastanmeldungen` (Badge mit Zahl offener Gastanmeldungen): ADMIN lässt zu oder lehnt mit Ablehnungsgrund ab, AUDITOR liest inkl. Kontaktdaten; Mails an den Gast bei jeder Entscheidung (Zulassung mit `.ics`)
+- In die Belegung zählen nur zugelassene Gäste; Namen („Name (Gast)“) sehen nur ADMIN/AUDITOR, Mitglieder nur die Zählwerte
+- Termin löschen: optional Absage-Mail an offene/zugelassene Gäste; Termin ändern: Hinweis „N Gäste betroffen“, keine automatischen Mails
+- Löschfristen im Maintenance-Worker: Unbestätigte nach 24–36 h, 30 Tage nach dem Termin Abgelehnte/Offene löschen und bei Zugelassenen Kontaktdaten leeren; Gastanmeldungs-Mails im Postausgang nach 30 Tagen anonymisiert
 
 ### Fremdtermine
 
@@ -914,6 +935,8 @@ Die Anwendung verwendet ein rollenbasiertes Zugriffskontrollsystem mit vier Roll
 | Eigene Abwesenheiten verwalten | ✓ | ✓ | ✓ | ✓ |
 | Abwesenheiten aller Benutzer sehen | ✗ | ✓ | ✓ | ✓ |
 | Abwesenheiten für andere Benutzer verwalten | ✗ | ✗ | ✓ | ✓ |
+| Gastanmeldungen einsehen (inkl. Kontaktdaten) | ✗ | ✓ | ✓ | ✓ |
+| Gastanmeldungen zulassen/ablehnen/löschen | ✗ | ✗ | ✓ | ✓ |
 
 **Hinweis:** Die Rolle `SITE_ADMINISTRATOR` kann nicht über die Benutzeroberfläche vergeben werden. Sie wird ausschließlich über Datenbank-Migrationen oder direkte Datenbankänderungen gesetzt.
 

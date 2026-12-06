@@ -12,7 +12,9 @@ export type EditableRegistration =
     }
   | {
       type: "guest";
+      id: string;
       name: string;
+      selfRegistered: boolean;
     };
 
 export interface Vote {
@@ -38,6 +40,7 @@ interface VotingResultsProps {
   onAddVote?: (vote: VoteType) => void;
   onRemoveVote?: (voteId: string, registration: EditableRegistration) => void;
   registrationActionKey?: string | null;
+  countSuffix?: string;
 }
 
 export function VotingResults({
@@ -47,6 +50,7 @@ export function VotingResults({
   onAddVote,
   onRemoveVote,
   registrationActionKey = null,
+  countSuffix = "",
 }: VotingResultsProps) {
   const registrationCountLabel = formatRegistrationCount(voteCounts);
 
@@ -59,7 +63,7 @@ export function VotingResults({
     <>
       <div>
         <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
-          Anmeldestand ({registrationCountLabel})
+          Anmeldestand ({registrationCountLabel}{countSuffix && `, ${countSuffix}`})
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -114,7 +118,7 @@ export function VotingResults({
                         );
                       })}
                       {option.votes.length === 0 && (
-                        <li className="text-gray-400 text-sm italic">
+                        <li className="text-muted text-sm italic">
                           Keine Anmeldungen
                         </li>
                       )}

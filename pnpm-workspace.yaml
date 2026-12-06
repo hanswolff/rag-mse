@@ -5,19 +5,25 @@ packages:
   - "."
 
 overrides:
-  test-exclude: ^7.0.1
+  test-exclude: ^7.0.2
   jsdom: ^28.0.0
   hono: ^4.12.25
   "@hono/node-server": ^1.19.10
   lodash: ^4.17.24
   markdown-it: ^14.1.1
   ajv: ^6.14.0
-  "@eslint/config-array>minimatch": ^3.1.4
-  "@eslint/eslintrc>minimatch": ^3.1.4
-  "eslint>minimatch": ^3.1.4
-  "test-exclude>minimatch": ^9.0.7
+  # Verwundbare 3er-Linie (u. a. @eslint/eslintrc, eslint-plugin-react) innerhalb der Major anheben.
+  "minimatch@>=3.0.0 <3.1.4": ^3.1.4
+  # Ausnahme von der Major-Regel: glob/minimatch hängen an Jest (test-exclude,
+  # @jest/reporters, jest-config) und ESLint 10 (eslint, @eslint/config-array); die
+  # gefixten Stände gibt es nur in neueren Majors (GHSA: minimatch >=7 <11.0.1).
+  # Mit vollem Coverage- und Lint-Lauf geprüft; entfernen, sobald die Upstreams nachziehen.
+  "minimatch@>=7.0.0 <11.0.1": ^11.0.1
+  "glob@>=9.0.0 <14.0.6": ^14.0.6
+  "@prisma/config>effect": ^3.22.1
 
 allowBuilds:
+  '@parcel/watcher': false
   '@prisma/engines': true
   better-sqlite3: true
   esbuild: true
@@ -25,17 +31,11 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
-minimumReleaseAgeExclude:
-  - '@next/env@16.3.7'
-  - '@next/eslint-plugin-next@16.3.7'
-  - '@next/swc-darwin-arm64@16.3.7'
-  - '@next/swc-darwin-x64@16.3.7'
-  - '@next/swc-linux-arm64-gnu@16.3.7'
-  - '@next/swc-linux-arm64-musl@16.3.7'
-  - '@next/swc-linux-x64-gnu@16.3.7'
-  - '@next/swc-linux-x64-musl@16.3.7'
-  - '@next/swc-win32-arm64-msvc@16.3.7'
-  - '@next/swc-win32-x64-msvc@16.3.7'
-  - eslint-config-next@16.3.7
-  - next@16.3.7
-  - nodemailer@10.0.13
+# ESLint 10: eslint-plugin-react/-import/-jsx-a11y (via eslint-config-next) deklarieren
+# noch ^9, laufen aber unter 10 (per Probedatei geprüft: alle Regeln melden). Entfernen,
+# sobald die Plugins ESLint 10 offiziell unterstützen.
+peerDependencyRules:
+  allowedVersions:
+    "eslint-plugin-react>eslint": "10"
+    "eslint-plugin-import>eslint": "10"
+    "eslint-plugin-jsx-a11y>eslint": "10"

@@ -5,6 +5,7 @@ import { getClientIdentifier } from "@/lib/proxy-trust";
 import { checkGeocodeRateLimit } from "@/lib/rate-limiter";
 import { checkRateLimitWithPolicy } from "@/lib/api-utils";
 import { withApiErrorHandling } from "@/lib/api-error-handler";
+import { getAdminEmailRecipients } from "@/lib/email/admin-recipients";
 
 const ROUTE = "/api/geocode";
 
@@ -23,7 +24,7 @@ class GeocodeTimeoutError extends Error {
 
 function getUserAgent(): string {
   const appUrl = process.env.APP_URL || "https://rag-mse.de";
-  const adminEmails = process.env.ADMIN_EMAILS?.split(",").map((e) => e.trim()).filter((e) => e.length > 0) || [];
+  const adminEmails = getAdminEmailRecipients();
   const contactEmail = adminEmails[0] || "admin@rag-mse.de";
   return `RAG-MSE-Website (${appUrl}; ${contactEmail})`;
 }

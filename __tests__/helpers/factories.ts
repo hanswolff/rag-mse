@@ -148,6 +148,7 @@ export interface MockEventResponse {
   voteCounts: { JA: number; NEIN: number; VIELLEICHT: number };
   userVote?: string | null;
   guestRegistrations?: MockGuestRegistration[];
+  guestRegistration?: "open" | "closed" | null;
 }
 
 export function buildEventResponse(

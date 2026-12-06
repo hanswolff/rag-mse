@@ -19,6 +19,7 @@ interface FormModalProps<T extends object>
   submittingLabel?: string;
   /** "split": zwei volle Buttons nebeneinander (Standard); "end": rechtsbündig mit Trennlinie. */
   footerVariant?: "split" | "end";
+  submitDescribedBy?: string;
   children: (form: FormModalRenderProps<T>) => ReactNode;
 }
 
@@ -34,6 +35,7 @@ export function FormModal<T extends object>({
   submitLabel,
   submittingLabel = "Wird gespeichert…",
   footerVariant = "split",
+  submitDescribedBy,
   children,
   ...formOptions
 }: FormModalProps<T>) {
@@ -66,6 +68,7 @@ export function FormModal<T extends object>({
             </button>
             <LoadingButton
               type="submit"
+              aria-describedby={submitDescribedBy}
               loading={isSubmitting}
               loadingText={submittingLabel}
               className="flex-1 btn-primary py-2.5 text-base touch-manipulation"
@@ -85,6 +88,7 @@ export function FormModal<T extends object>({
             </button>
             <LoadingButton
               type="submit"
+              aria-describedby={submitDescribedBy}
               loading={isSubmitting}
               loadingText={submittingLabel}
               className="btn-primary"

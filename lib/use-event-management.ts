@@ -6,6 +6,8 @@ import { formatLocalDateForInput } from "@/lib/dates";
 import { canAccessAdminArea } from "@/lib/role-utils";
 import { EMPTY_EVENT_FORM } from "@/lib/event-form-defaults";
 import { Visibility } from "@/lib/visibility";
+import { apiFetch, toDisplayErrorMessage } from "@/lib/api-fetch";
+import { pluralize } from "@/lib/pluralization";
 import type { Event, NewEvent, Pagination } from "@/types";
 
 const PUBLISH_MESSAGES = {
@@ -16,6 +18,13 @@ const PUBLISH_MESSAGES = {
 } as const;
 
 const EVENTS_PER_PAGE = 10;
+
+const EVENT_DELETED_MESSAGE = "Termin wurde erfolgreich gelöscht";
+
+export function formatEventDeletedMessage(notifiedGuests: number): string {
+  if (notifiedGuests === 0) return EVENT_DELETED_MESSAGE;
+  return `${EVENT_DELETED_MESSAGE}. ${notifiedGuests} ${pluralize(notifiedGuests, "Gast wird", "Gäste werden")} per E-Mail über die Absage informiert.`;
+}
 
 interface EventsResponse {
   events: Event[];
@@ -36,6 +45,7 @@ export function eventToFormData(event: Event): NewEvent {
     cost: event.cost || "",
     capacity: event.capacity?.toString() || "",
     visibility: event.visibility,
+    guestRegistrationOpen: event.guestRegistrationOpen,
   };
 }
 
@@ -52,8 +62,8 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isGeocoding, setIsGeocoding] = useState(false);
-  const [isLoadingLatestDescription, setIsLoadingLatestDescription] = useState(false);
   const [publishingEventId, setPublishingEventId] = useState<string | null>(null);
+  const [isDeletingEvent, setIsDeletingEvent] = useState(false);
   const [geocodeSuccess, setGeocodeSuccess] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -75,7 +85,7 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     messages: {
       created: "Termin wurde erfolgreich erstellt",
       updated: "Termin wurde erfolgreich aktualisiert",
-      deleted: "Termin wurde erfolgreich gelöscht",
+      deleted: EVENT_DELETED_MESSAGE,
     },
     refetch: () => fetchEventsRef.current(currentPageRef.current),
     refetchAfterCreate: async () => {
@@ -93,6 +103,7 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     setModalData,
     modalData,
     closeModal: baseCloseModal,
+    openCreateModal,
   } = management;
 
   // Stale-Response-Guard: Bei schneller Paginierung darf nur die zuletzt
@@ -194,34 +205,15 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     }
   }, [modalData, setError, setModalData]);
 
-  const handleUseLatestDescription = useCallback(async () => {
-    setError("");
-    setIsLoadingLatestDescription(true);
-
-    try {
-      const response = await fetch("/api/admin/events?page=1&limit=1", {
-        cache: "no-store",
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Fehler beim Laden des letzten Termins");
-      }
-
-      const latestEvent = data?.events?.[0] as Event | undefined;
-
-      if (!latestEvent) {
-        setError("Kein letzter Termin gefunden");
-        return;
-      }
-
-      setModalData(eventToFormData(latestEvent));
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Ein Fehler ist aufgetreten");
-    } finally {
-      setIsLoadingLatestDescription(false);
-    }
-  }, [setError, setModalData]);
+  const startEventFromTemplate = useCallback((event: Event) => {
+    openCreateModal();
+    setGeocodeSuccess(false);
+    setModalData({
+      ...eventToFormData(event),
+      date: "",
+      guestRegistrationOpen: event.guestRegistrationOpen && event.visibility === Visibility.PUBLIC,
+    });
+  }, [openCreateModal, setModalData]);
 
   const handlePublishEvent = useCallback(async (eventId: string) => {
     const publish = createPublishHandler(setSuccess, setError, () => fetchEvents(currentPage));
@@ -240,6 +232,25 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     }
   }, [createPublishHandler, currentPage, fetchEvents, setError, setSuccess]);
 
+  const deleteEvent = useCallback(async (eventId: string, notifyGuests: boolean): Promise<boolean> => {
+    setError("");
+    setIsDeletingEvent(true);
+    try {
+      const data = await apiFetch<{ notifiedGuests?: number }>(
+        `/api/admin/events/${eventId}?notifyGuests=${notifyGuests}`,
+        { method: "DELETE", fallbackError: "Der Termin konnte nicht gelöscht werden" }
+      );
+      setSuccess(formatEventDeletedMessage(data.notifiedGuests ?? 0));
+      void fetchEvents(currentPageRef.current);
+      return true;
+    } catch (err: unknown) {
+      setError(toDisplayErrorMessage(err));
+      return false;
+    } finally {
+      setIsDeletingEvent(false);
+    }
+  }, [fetchEvents, setError, setSuccess]);
+
   const handlePageChange = useCallback((page: number) => {
     const maxPage = totalPages > 0 ? totalPages : 1;
     if (page < 1 || page > maxPage || page === currentPage) {
@@ -257,10 +268,9 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     isLoading,
     isCreatingEvent: management.isCreating,
     isEditingEvent: management.isUpdating,
-    isDeletingEvent: management.isDeleting,
+    isDeletingEvent,
     publishingEventId,
     isGeocoding,
-    isLoadingLatestDescription,
     geocodeSuccess,
     error: management.error,
     fieldErrors: management.fieldErrors,
@@ -272,11 +282,11 @@ export function useEventManagement(options: UseEventManagementOptions = {}) {
     isModalOpen: management.isModalOpen,
     handleCreateEvent: management.handleCreate,
     handleUpdateEvent: management.handleUpdate,
-    handleDeleteEvent: management.handleDelete,
+    deleteEvent,
     startEditingEvent: management.startEditing,
     cancelEditingEvent: closeModal,
     handleGeocode,
-    handleUseLatestDescription,
+    startEventFromTemplate,
     handlePublishEvent,
     handlePageChange,
     openCreateModal: management.openCreateModal,

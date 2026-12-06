@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Permissions } from "@/lib/permissions";
 import { LoadingScreen } from "@/components/loading-screen";
 import { appName } from "@/lib/site-config";
+import { MenuBadge } from "@/components/nav/menu-badge";
+import { usePendingGuestRegistrationsCount } from "@/lib/use-nav-badges";
 
 const DASHBOARD_CARDS = [
   {
@@ -19,6 +21,13 @@ const DASHBOARD_CARDS = [
     icon: "📅",
     title: "Termine",
     description: "Erstellen, bearbeiten und verwalten Sie Trainingstermine und Wettkämpfe.",
+  },
+  {
+    href: "/admin/gastanmeldungen",
+    icon: "🙋",
+    title: "Gastanmeldungen",
+    description: "Prüfen Sie Gastanmeldungen zu Terminen und lassen Sie Gäste zu oder lehnen Sie sie ab.",
+    badge: "pendingGuestRegistrations",
   },
   {
     href: "/admin/fremdtermine",
@@ -85,6 +94,8 @@ export default function AdminDashboardPage() {
     canReadOutgoingEmails: Permissions.canReadOutgoingEmails(session?.user),
   };
 
+  const pendingGuestRegistrations = usePendingGuestRegistrationsCount(status === "authenticated");
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -113,6 +124,7 @@ export default function AdminDashboardPage() {
               <div className="flex items-center gap-3 mb-3">
                 <span className="text-2xl sm:text-3xl">{card.icon}</span>
                 <h2 className="text-lg sm:text-xl font-semibold text-gray-900">{card.title}</h2>
+                {"badge" in card && <MenuBadge count={pendingGuestRegistrations} label="offene Gastanmeldungen" />}
               </div>
               <p className="text-sm sm:text-base text-gray-600">
                 {card.description}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { canManageAdminArea } from "@/lib/role-utils";
 import { useEventManagement } from "@/lib/use-event-management";
@@ -7,10 +8,12 @@ import { formatDate, formatTime } from "@/lib/date-utils";
 import { getEventDescriptionPreview } from "@/lib/event-description";
 import { pluralize } from "@/lib/pluralization";
 import { formatOccupancy, formatRegistrationCount, isOverbooked } from "@/lib/registration-count";
+import { formatPendingGuests } from "@/lib/guest-registration-labels";
 import { EventTypeBadge } from "@/components/event-type-badge";
 import { VisibilityBadge } from "@/components/visibility-badge";
 import { Visibility } from "@/lib/visibility";
 import { EventFormModal } from "@/components/event-form-modal";
+import { EventDeleteDialog } from "@/components/event-delete-dialog";
 import { LoadingButton } from "@/components/loading-button";
 import { LoadingScreen } from "@/components/loading-screen";
 import { BackLink } from "@/components/back-link";
@@ -22,6 +25,7 @@ import { AlertBox } from "@/components/alert-box";
 function EventList({
   events,
   onEdit,
+  onUseTemplate,
   onDelete,
   onPublish,
   publishingEventId,
@@ -29,7 +33,8 @@ function EventList({
 }: {
   events: Event[];
   onEdit: (e: Event) => void;
-  onDelete: (id: string) => void;
+  onUseTemplate: (event: Event) => void;
+  onDelete: (event: Event) => void;
   onPublish: (id: string) => void;
   publishingEventId: string | null;
   canManage: boolean;
@@ -59,7 +64,7 @@ function EventList({
   if (events.length === 0) {
     return (
       <div className="text-center py-12">
-        <CalendarIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+        <CalendarIcon className="mx-auto h-12 w-12 text-muted mb-4" />
         <p className="text-gray-500 mb-4">Noch keine Termine vorhanden</p>
       </div>
     );
@@ -80,8 +85,9 @@ function EventList({
                 {event.title && `, ${event.locationDisplay || event.location}`}
               </p>
               <p className="text-base text-gray-500 mt-1">{getEventDescriptionPreview(event.description, 220)}</p>
-              <p className="text-base text-gray-400 mt-2">
+              <p className="text-base text-muted mt-2">
                 Anmeldungen: {getEventRegistrationCountLabel(event)}
+                {event.pendingGuestCount ? ` · ${formatPendingGuests(event.pendingGuestCount)}` : null}
               </p>
               <AlertBox
                 type="warning"
@@ -94,12 +100,18 @@ function EventList({
               />
             </div>
             {canManage && (
-              <div className="flex flex-col sm:flex-row gap-2 sm:ml-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-end gap-2 sm:ml-4">
                 <button
                   onClick={() => onEdit(event)}
                   className="px-3 py-2 sm:py-1 text-base bg-brand-blue-50 text-brand-blue-800 rounded hover:bg-brand-blue-100 focus:outline-none focus:ring-2 focus:ring-brand-red-600/30 touch-manipulation"
                 >
                   Bearbeiten
+                </button>
+                <button
+                  onClick={() => onUseTemplate(event)}
+                  className="btn-outline px-3 py-2 sm:py-1 text-base touch-manipulation"
+                >
+                  Als Vorlage verwenden
                 </button>
                 {event.visibility === Visibility.HIDDEN && (
                   <LoadingButton
@@ -112,7 +124,7 @@ function EventList({
                   </LoadingButton>
                 )}
                 <button
-                  onClick={() => onDelete(event.id)}
+                  onClick={() => onDelete(event)}
                   className="px-3 py-2 sm:py-1 text-base bg-red-100 text-red-700 rounded hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 touch-manipulation"
                 >
                   Löschen
@@ -130,8 +142,28 @@ export default function TerminePage() {
   const { data: session, status } = useSession();
   const eventManagement = useEventManagement();
   const canManage = session ? canManageAdminArea(session.user) : false;
+  const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
-  if (status === "loading" || eventManagement.isLoading) {
+  const [focusHeadingAfterDelete, setFocusHeadingAfterDelete] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const isListLoading = status === "loading" || eventManagement.isLoading;
+
+  useEffect(() => {
+    if (focusHeadingAfterDelete && !isListLoading && !eventToDelete) {
+      headingRef.current?.focus();
+      setFocusHeadingAfterDelete(false);
+    }
+  }, [focusHeadingAfterDelete, isListLoading, eventToDelete]);
+
+  const confirmDelete = async (notifyGuests: boolean) => {
+    if (!eventToDelete) return;
+    const deletedId = eventToDelete.id;
+    const deleted = await eventManagement.deleteEvent(deletedId, notifyGuests);
+    setEventToDelete((current) => (current?.id === deletedId ? null : current));
+    setFocusHeadingAfterDelete(deleted);
+  };
+
+  if (isListLoading) {
     return <LoadingScreen />;
   }
 
@@ -142,7 +174,7 @@ export default function TerminePage() {
           <BackLink href="/admin/dashboard" className="text-base">
             Zurück zum Dashboard
           </BackLink>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">Termine verwalten</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="text-2xl sm:text-3xl font-bold text-gray-900 mt-4 focus:outline-none">Termine verwalten</h1>
           <p className="text-base sm:text-base text-gray-600 mt-2">Erstellen, bearbeiten und verwalten Sie Trainingstermine und Wettkämpfe</p>
           {canManage && (
             <button
@@ -166,7 +198,8 @@ export default function TerminePage() {
           <EventList
             events={eventManagement.events}
             onEdit={eventManagement.startEditingEvent}
-            onDelete={eventManagement.handleDeleteEvent}
+            onUseTemplate={eventManagement.startEventFromTemplate}
+            onDelete={setEventToDelete}
             onPublish={eventManagement.handlePublishEvent}
             publishingEventId={eventManagement.publishingEventId}
             canManage={canManage}
@@ -194,8 +227,17 @@ export default function TerminePage() {
             isGeocoding={eventManagement.isGeocoding}
             onGeocode={eventManagement.handleGeocode}
             geocodeSuccess={eventManagement.geocodeSuccess}
-            onUseLastEvent={eventManagement.handleUseLatestDescription}
-            isLoadingLastEvent={eventManagement.isLoadingLatestDescription}
+            activeGuestCount={eventManagement.editingEvent?.activeGuestCount}
+          />
+        )}
+
+        {canManage && eventToDelete && (
+          <EventDeleteDialog
+            key={eventToDelete.id}
+            event={eventToDelete}
+            isDeleting={eventManagement.isDeletingEvent}
+            onCancel={() => setEventToDelete(null)}
+            onConfirm={confirmDelete}
           />
         )}
       </div>

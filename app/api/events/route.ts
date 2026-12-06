@@ -10,6 +10,7 @@ import { createShootingRangeLookup, getEventLocationDisplay, getRangeNameFromLoc
 import { countVotes } from "@/lib/event-list-utils";
 import { buildVisibilityFilter } from "@/lib/event-visibility";
 import { parsePageNumber, parsePageSize } from "@/lib/api-pagination";
+import { PARTICIPATING_GUEST_REGISTRATIONS } from "@/lib/guest-registration";
 
 const BASE_EVENT_SELECT = {
   id: true,
@@ -40,6 +41,7 @@ function getEventSelect(isAuthenticated: boolean) {
       select: { vote: true },
     },
     guestRegistrations: {
+      where: PARTICIPATING_GUEST_REGISTRATIONS,
       select: { vote: true },
     },
   } as const;

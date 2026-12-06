@@ -6,6 +6,7 @@ import { createShootingRangeLookup, getRangeNameFromLocation } from "@/lib/event
 import { prisma } from "@/lib/prisma";
 import { canAccessAdminArea } from "@/lib/role-utils";
 import { buildVisibilityFilter } from "@/lib/event-visibility";
+import { PARTICIPATING_GUEST_REGISTRATIONS } from "@/lib/guest-registration";
 
 export type VoteCounts = {
   JA: number;
@@ -87,7 +88,7 @@ export async function loadEventListPage({
         visibility: true,
         capacity: true,
         votes: { select: { vote: true } },
-        guestRegistrations: { select: { vote: true } },
+        guestRegistrations: { where: PARTICIPATING_GUEST_REGISTRATIONS, select: { vote: true } },
       }
     : {
         id: true,

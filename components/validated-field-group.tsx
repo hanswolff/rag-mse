@@ -47,7 +47,7 @@ export const ValidatedFieldGroup = forwardRef<HTMLInputElement | HTMLTextAreaEle
     const showCheckmark = showSuccess && !error && !helpText;
     const baseInputClasses = "form-input";
     const errorClasses = error ? "border-red-500 focus:border-red-500" : "";
-    const successClasses = showSuccess && !error ? "border-green-500 focus:border-green-500" : "";
+    const successClasses = showSuccess && !error ? "border-green-700 focus:border-green-700" : "";
     const checkmarkPadding = showCheckmark ? "pr-8" : "";
     const inputClassName = `${baseInputClasses} ${errorClasses} ${successClasses} ${checkmarkPadding} ${className}`.trim();
 
@@ -72,7 +72,7 @@ export const ValidatedFieldGroup = forwardRef<HTMLInputElement | HTMLTextAreaEle
     return (
       <div>
         <label htmlFor={fieldId} className="form-label">
-          {label} {required && <span className="text-red-500">*</span>}
+          {label} {required && <span className="text-red-700">*</span>}
         </label>
         {hint && (
           <p id={hintId} className="form-help text-gray-600 mb-1">
@@ -97,7 +97,7 @@ export const ValidatedFieldGroup = forwardRef<HTMLInputElement | HTMLTextAreaEle
           )}
           {showCheckmark && (
             <span
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 pointer-events-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-green-700 pointer-events-none"
               aria-hidden="true"
             >
               &#10003;

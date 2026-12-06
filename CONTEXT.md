@@ -36,9 +36,47 @@ eigenen Stammdaten und kann an [[Termin]]en und [[Umfrage]]n teilnehmen.
 ### Gast
 
 Eine Person **ohne Benutzerkonto**, deren [[Teilnahmeanmeldung]] zu einem [[Termin]]
-erfasst wird (Name + Ja/Nein/Vielleicht). Gäste loggen sich nicht ein.
+erfasst wird. Entweder trägt ein Administrator sie ein (Name + Ja/Nein/Vielleicht), oder
+der Gast meldet sich per [[Gastanmeldung]] selbst an. Gäste loggen sich nicht ein.
 
 - _Code:_ Prisma-Modell `GuestRegistration`.
+
+### Gastanmeldung
+
+Die [[Teilnahmeanmeldung]], die ein [[Gast]] **selbst** zu einem [[Termin]] abgibt — mit
+Name, E-Mail-Adresse und optional Telefonnummer, immer mit dem Wert **Ja**. Sie ist nur
+bei *Öffentlich*-Terminen möglich, für die [[Gastanmeldungen geöffnet]] sind, und nur bis
+zum Terminbeginn.
+Zustände:
+
+- **Unbestätigt** — die E-Mail-Adresse ist noch nicht bestätigt; verfällt nach kurzer Frist.
+- **Offen** — bestätigt, wartet auf die Entscheidung eines Administrators. Bleibt sie bis
+  zum Termin unentschieden, hat der Gast nicht teilgenommen; sie entfällt nach dem Termin
+  wie eine abgelehnte.
+- **Zugelassen** — ein Administrator hat die Teilnahme angenommen.
+- **Abgelehnt** — ein Administrator hat die Teilnahme mit [[Ablehnungsgrund]] abgelehnt.
+
+Nur eine zugelassene Gastanmeldung zählt in die [[Belegung]]. Zieht der Gast seine
+Gastanmeldung zurück (bis Terminbeginn, außer wenn sie abgelehnt ist), entfällt sie;
+ebenso, wenn der Termin gelöscht wird. Eine vom Administrator
+eingetragene Teilnahmeanmeldung eines Gastes ist **keine** Gastanmeldung und bedarf
+keiner Zulassung.
+
+- _Code:_ `GuestRegistration` mit Herkunft „selbst“; Begründung in
+  `docs/adr/0014-gastanmeldung-ohne-konto-im-bestehenden-gastmodell.md`.
+- _Vermeiden:_ „Registrierung“, „Gastantrag“, „Teilnahmeanfrage“.
+
+### Gastanmeldungen geöffnet
+
+Die Einstellung eines [[Termin]]s, mit der ein Administrator [[Gastanmeldung]]en zulässt.
+Sie wirkt nur, solange der Termin *Öffentlich* ist und noch nicht begonnen hat; sonst ist
+die Gastanmeldung **geschlossen**, auch wenn die Einstellung gesetzt ist.
+
+- _Code:_ Feld `Event.guestRegistrationOpen`.
+
+### Ablehnungsgrund
+
+Die Begründung, die ein Administrator beim Ablehnen einer [[Gastanmeldung]] angibt.
 
 ### Rolle
 
@@ -77,6 +115,12 @@ von/bis, Ort, Kurzbeschreibung). Sichtbare Termine sind **öffentlich** einsehba
 - Abzugrenzen von der externen Veranstaltung einer [[Ausschreibung]]: Deren Wettbewerb
   ist **kein** Termin und hat keine Teilnahmeanmeldung auf dieser Seite.
 - _Vermeiden:_ „Event“, „Veranstaltung“ (in der Fachsprache immer „Termin“).
+
+### Termin als Vorlage
+
+Ein bestehender [[Termin]], dessen Angaben als Ausgangspunkt für einen neuen,
+eigenständigen Termin dienen. Der neue Termin ist unabhängig vom ursprünglichen
+Termin und übernimmt dessen [[Teilnahmeanmeldung]]en nicht.
 
 ### Terminart
 
@@ -126,8 +170,8 @@ Adminbereich.
 
 Wie viele der [[Plätze]] eines [[Termin]]s durch Ja-[[Teilnahmeanmeldung]]en vergeben
 sind („7 von 12 Plätzen belegt (+3 vielleicht)“). Ja-Anmeldungen von [[Mitglied]]ern und
-[[Gast]]en zählen gleichermaßen; „Vielleicht“ belegt keinen Platz, wird aber als Zusatz
-ausgewiesen.
+[[Gast]]en zählen gleichermaßen — bei einer [[Gastanmeldung]] erst, wenn sie zugelassen
+ist; „Vielleicht“ belegt keinen Platz, wird aber als Zusatz ausgewiesen.
 
 - Die Belegung wird **berechnet, nicht gespeichert** — es gibt kein Zählerfeld.
 - Sie ist ein Ergebnis der Teilnahmeanmeldung und damit **nur für eingeloggte Benutzer**

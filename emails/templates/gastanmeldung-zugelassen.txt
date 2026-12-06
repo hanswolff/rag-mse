@@ -1,0 +1,24 @@
+Subject: Ihre Gastanmeldung wurde zugelassen – {{appName}}
+
+Hallo {{guestName}},
+
+Ihre Anmeldung als Gast wurde zugelassen. Wir freuen uns auf Ihre Teilnahme:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+Kosten: {{eventCost}}
+
+Weitere Informationen zum Termin finden Sie hier:
+
+{{eventUrl}}
+
+Im Anhang finden Sie den Termin zum Eintragen in Ihren Kalender.
+
+Können Sie doch nicht teilnehmen, ziehen Sie Ihre Anmeldung bitte über diesen Link zurück:
+
+{{withdrawUrl}}
+
+Mit freundlichen Grüßen
+{{appName}}

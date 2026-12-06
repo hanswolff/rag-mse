@@ -50,6 +50,7 @@ describe("EventFormModal", () => {
     cost: "",
     capacity: "",
     visibility: "PUBLIC",
+    guestRegistrationOpen: false,
   };
 
   const initialEventData: NewEvent = {
@@ -65,6 +66,7 @@ describe("EventFormModal", () => {
     cost: "",
     capacity: "",
     visibility: "HIDDEN",
+    guestRegistrationOpen: false,
   };
 
   const { renderModal, modalElement } = createModalRenderer(EventFormModal, () => ({
@@ -95,23 +97,16 @@ describe("EventFormModal", () => {
       expect(screen.getByRole("button", { name: "Erstellen" })).toBeInTheDocument();
     });
 
-    it("should render button to copy data from last event in create mode", () => {
-      renderModal({ onUseLastEvent: jest.fn() });
-      expect(
-        screen.getByRole("button", { name: "Daten vom letzten Termin übernehmen" })
-      ).toBeInTheDocument();
+    it("does not offer to copy the last event", () => {
+      renderModal();
+      expect(screen.queryByRole("button", { name: /letzten Termin übernehmen/ })).not.toBeInTheDocument();
     });
 
-    it("should call callback when copy-last-event button is clicked", async () => {
-      const mockCopyLastEvent = jest.fn();
-      const user = userEvent.setup();
-      renderModal({ onUseLastEvent: mockCopyLastEvent });
-
-      await user.click(
-        screen.getByRole("button", { name: "Daten vom letzten Termin übernehmen" })
-      );
-
-      expect(mockCopyLastEvent).toHaveBeenCalledTimes(1);
+    it("requires a new date for a prefilled template", async () => {
+      renderModal({ eventData: { ...defaultEventData, date: "" } });
+      await userEvent.click(screen.getByRole("button", { name: "Erstellen" }));
+      expect(mockOnSubmit).not.toHaveBeenCalled();
+      expect(screen.getByText(/Datum ist erforderlich/)).toBeInTheDocument();
     });
   });
 
@@ -126,11 +121,111 @@ describe("EventFormModal", () => {
       expect(screen.getByRole("button", { name: "Aktualisieren" })).toBeInTheDocument();
     });
 
-    it("should not render button to copy data from last event in edit mode", () => {
-      renderModal({ isEditing: true, initialEventData, onUseLastEvent: jest.fn() });
-      expect(
-        screen.queryByRole("button", { name: "Daten vom letzten Termin übernehmen" })
-      ).not.toBeInTheDocument();
+
+  });
+
+  describe("Schalter „Gastanmeldungen geöffnet“", () => {
+    const switchFor = () => screen.getByRole("checkbox", { name: "Gastanmeldungen geöffnet" });
+
+    it("lässt sich bei öffentlichen Terminen aktivieren", async () => {
+      const setEventData = jest.fn();
+      renderModal({ setEventData });
+
+      expect(switchFor()).toBeEnabled();
+      expect(switchFor()).not.toBeChecked();
+      await userEvent.click(switchFor());
+
+      expect(setEventData).toHaveBeenCalledWith(expect.objectContaining({ guestRegistrationOpen: true }));
+    });
+
+    it.each(["MEMBER", "HIDDEN"] as const)("ist bei Sichtbarkeit %s deaktiviert und erklärt warum", (visibility) => {
+      renderModal({ eventData: { ...defaultEventData, visibility } });
+
+      expect(switchFor()).toBeDisabled();
+      expect(switchFor()).toHaveAccessibleDescription(/Nur bei öffentlichen Terminen möglich/);
+    });
+
+    it("setzt den Schalter beim Anlegen zurück, sobald der Termin nicht mehr öffentlich ist", async () => {
+      const setEventData = jest.fn();
+      renderModal({ setEventData, eventData: { ...defaultEventData, guestRegistrationOpen: true } });
+
+      await userEvent.selectOptions(screen.getByLabelText("Sichtbarkeitsstufe"), "MEMBER");
+
+      expect(setEventData).toHaveBeenLastCalledWith(
+        expect.objectContaining({ visibility: "MEMBER", guestRegistrationOpen: false })
+      );
+    });
+
+    it("behält den Schalter beim Bearbeiten, wenn die Sichtbarkeit wechselt", async () => {
+      const setEventData = jest.fn();
+      const eventData: NewEvent = { ...defaultEventData, guestRegistrationOpen: true };
+      renderModal({ setEventData, eventData, isEditing: true, initialEventData: eventData });
+
+      await userEvent.selectOptions(screen.getByLabelText("Sichtbarkeitsstufe"), "HIDDEN");
+
+      expect(setEventData).toHaveBeenLastCalledWith(
+        expect.objectContaining({ visibility: "HIDDEN", guestRegistrationOpen: true })
+      );
+    });
+
+    it("lässt einen geöffneten Schalter bei nicht öffentlichem Termin schließen", async () => {
+      const setEventData = jest.fn();
+      renderModal({ setEventData, eventData: { ...defaultEventData, visibility: "MEMBER", guestRegistrationOpen: true } });
+
+      expect(switchFor()).toBeEnabled();
+      await userEvent.click(switchFor());
+
+      expect(setEventData).toHaveBeenCalledWith(expect.objectContaining({ guestRegistrationOpen: false }));
+    });
+  });
+
+  describe("Hinweis auf betroffene Gäste", () => {
+    const HINT = "3 Gäste betroffen – sie werden nicht automatisch benachrichtigt.";
+
+    it.each<[string, Partial<NewEvent>]>([
+      ["Datum", { date: "2024-01-16" }],
+      ["Uhrzeit von", { timeFrom: "09:00" }],
+      ["Uhrzeit bis", { timeTo: "13:00" }],
+      ["Ort", { location: "Schießstand Nord" }],
+      ["Sichtbarkeit", { visibility: "MEMBER" }],
+    ])("erscheint, wenn %s geändert wird", (_label, change) => {
+      renderModal({
+        isEditing: true,
+        initialEventData: defaultEventData,
+        eventData: { ...defaultEventData, ...change },
+        activeGuestCount: 3,
+      });
+
+      const hint = screen.getByText(HINT);
+      expect(hint).not.toHaveAttribute("role");
+      expect(screen.getByRole("button", { name: "Aktualisieren" })).toHaveAccessibleDescription(HINT);
+    });
+
+    it("verwendet bei einem Gast die Einzahl", () => {
+      renderModal({
+        isEditing: true,
+        initialEventData: defaultEventData,
+        eventData: { ...defaultEventData, date: "2024-01-16" },
+        activeGuestCount: 1,
+      });
+
+      expect(screen.getByText("1 Gast betroffen – er wird nicht automatisch benachrichtigt.")).toBeInTheDocument();
+    });
+
+    it.each<[string, Partial<React.ComponentProps<typeof EventFormModal>>]>([
+      ["nichts Relevantes geändert wird", { eventData: { ...defaultEventData, description: "Neu", title: "Neu" }, activeGuestCount: 3 }],
+      ["keine Gäste betroffen sind", { eventData: { ...defaultEventData, date: "2024-01-16" }, activeGuestCount: 0 }],
+    ])("fehlt, wenn %s", (_label, props) => {
+      renderModal({ isEditing: true, initialEventData: defaultEventData, ...props });
+
+      expect(screen.queryByText(/betroffen/)).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Aktualisieren" })).not.toHaveAttribute("aria-describedby");
+    });
+
+    it("fehlt beim Anlegen", () => {
+      renderModal({ eventData: { ...defaultEventData, date: "2024-01-16" }, initialEventData: defaultEventData, activeGuestCount: 3 });
+
+      expect(screen.queryByText(/betroffen/)).not.toBeInTheDocument();
     });
   });
 
@@ -234,8 +329,8 @@ describe("EventFormModal", () => {
 
     it("should apply green border to coordinate inputs when geocode succeeds", () => {
       renderModal({ geocodeSuccess: true });
-      expect(screen.getByLabelText(/Breitengrad/)).toHaveClass("border-green-500");
-      expect(screen.getByLabelText(/Längengrad/)).toHaveClass("border-green-500");
+      expect(screen.getByLabelText(/Breitengrad/)).toHaveClass("border-green-700");
+      expect(screen.getByLabelText(/Längengrad/)).toHaveClass("border-green-700");
     });
   });
 

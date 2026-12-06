@@ -65,7 +65,7 @@ export default async function NewsPage({
           <div className="card empty-state">
             <EmptyNewsIllustration className="empty-state-icon" />
             <p className="text-gray-500 text-base sm:text-lg font-medium">Keine News gefunden</p>
-            <p className="text-gray-400 text-sm mt-1">Neue News werden hier veröffentlicht</p>
+            <p className="text-muted text-sm mt-1">Neue News werden hier veröffentlicht</p>
           </div>
         ) : (
           <div className="space-y-4 sm:space-y-6">

@@ -40,13 +40,13 @@ export const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
     };
 
     const errorClasses = error ? "border-red-500 focus:border-red-500" : "";
-    const successClasses = showCheckmark ? "border-green-500 focus:border-green-500 pr-8" : "";
+    const successClasses = showCheckmark ? "border-green-700 focus:border-green-700 pr-8" : "";
     const inputClassName = `form-input ${errorClasses} ${successClasses} ${className}`.trim();
 
     return (
       <div>
         <label htmlFor={inputId} className="form-label">
-          {label} {required && <span className="text-red-500">*</span>}
+          {label} {required && <span className="text-red-700">*</span>}
         </label>
         <div className="relative">
           <input
@@ -63,7 +63,7 @@ export const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
           />
           {showCheckmark && (
             <span
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 pointer-events-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-green-700 pointer-events-none"
               aria-hidden="true"
             >
               &#10003;

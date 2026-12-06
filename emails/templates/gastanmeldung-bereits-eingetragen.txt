@@ -1,0 +1,21 @@
+Subject: Sie sind bereits angemeldet – {{appName}}
+
+Hallo,
+
+für diese E-Mail-Adresse wurde erneut eine Gastanmeldung zu folgendem Termin abgeschickt:
+
+{{eventTitle}}
+Datum: {{eventDate}}
+Uhrzeit: {{eventTime}}
+Ort: {{eventLocation}}
+
+Sie wurden von einem Administrator bereits für diesen Termin eingetragen. Eine erneute Anmeldung ist nicht nötig.
+
+Möchten Sie Ihre Teilnahme ändern oder absagen, erreichen Sie uns über das Kontaktformular:
+
+{{contactUrl}}
+
+Falls Sie diese Anfrage nicht abgeschickt haben, müssen Sie nichts tun; Ihre Anmeldung bleibt bestehen.
+
+Mit freundlichen Grüßen
+{{appName}}

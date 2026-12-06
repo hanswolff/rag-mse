@@ -194,7 +194,7 @@ describe("/api/admin/outgoing-emails/[id]/retry", () => {
       htmlBody: "<p>Hallo, bitte melden Sie sich.</p>",
       sensitiveTokensJson: null,
     });
-    (prisma.outgoingEmail.update as jest.Mock).mockResolvedValue({});
+    (prisma.outgoingEmail.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
     (processDueEmailOutboxBatch as jest.Mock).mockResolvedValue(1);
 
     const request = new NextRequest("http://localhost:3000/api/admin/outgoing-emails/email-failed/retry", { method: "POST" });
@@ -203,9 +203,13 @@ describe("/api/admin/outgoing-emails/[id]/retry", () => {
 
     expect(response.status).toBe(200);
     expect(data.message).toContain("erneuten Versand eingeplant");
-    expect(prisma.outgoingEmail.update).toHaveBeenCalledWith(
+    expect(prisma.outgoingEmail.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: "email-failed" },
+        where: {
+          id: "email-failed",
+          status: OutgoingEmailStatus.FAILED,
+          toRecipients: { not: "[entfernt – Gastanmeldung – Aufbewahrungsfrist abgelaufen]" },
+        },
         data: expect.objectContaining({
           status: OutgoingEmailStatus.RETRYING,
           lockedUntil: null,
@@ -224,7 +228,7 @@ describe("/api/admin/outgoing-emails/[id]/retry", () => {
       htmlBody: "<p>Link: https://example.com/passwort-zuruecksetzen/***TOKEN_0***</p>",
       sensitiveTokensJson: JSON.stringify(["real-token"]),
     });
-    (prisma.outgoingEmail.update as jest.Mock).mockResolvedValue({});
+    (prisma.outgoingEmail.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
     (processDueEmailOutboxBatch as jest.Mock).mockResolvedValue(1);
 
     const request = new NextRequest("http://localhost:3000/api/admin/outgoing-emails/email-failed/retry", { method: "POST" });
@@ -250,7 +254,7 @@ describe("/api/admin/outgoing-emails/[id]/retry", () => {
 
     expect(response.status).toBe(400);
     expect(data.error).toContain("Sicherheits-Links");
-    expect(prisma.outgoingEmail.update).not.toHaveBeenCalled();
+    expect(prisma.outgoingEmail.updateMany).not.toHaveBeenCalled();
   });
 
   it("rejects retry for non-failed email", async () => {
@@ -265,6 +269,6 @@ describe("/api/admin/outgoing-emails/[id]/retry", () => {
 
     expect(response.status).toBe(400);
     expect(data.error).toContain("Nur fehlgeschlagene E-Mails");
-    expect(prisma.outgoingEmail.update).not.toHaveBeenCalled();
+    expect(prisma.outgoingEmail.updateMany).not.toHaveBeenCalled();
   });
 });

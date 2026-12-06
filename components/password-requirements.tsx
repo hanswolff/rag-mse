@@ -23,7 +23,7 @@ export function PasswordRequirements({ password, className = "" }: PasswordRequi
           <li
             key={req.label}
             className={`flex items-center gap-2 ${
-              req.met ? "text-green-600" : "text-gray-400"
+              req.met ? "text-green-700" : "text-muted"
             }`}
           >
             <span className="flex-shrink-0" aria-hidden="true">

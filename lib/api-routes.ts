@@ -23,6 +23,8 @@ export const API_ROUTES = {
     AUSSCHREIBUNGEN: "/api/admin/ausschreibungen",
     EXTERNAL_EVENTS: "/api/admin/fremdtermine",
     COLLISIONS: "/api/admin/kollisionen",
+    GUEST_REGISTRATIONS: "/api/admin/gastanmeldungen",
+    GUEST_REGISTRATIONS_PENDING_COUNT: "/api/admin/gastanmeldungen/anzahl",
   },
   MEMBER: {
     DOCUMENTS: "/api/member/documents",

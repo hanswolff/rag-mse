@@ -21,6 +21,20 @@ export const E2E_TERMIN = {
   description: "<p>Übungsschießen für die E2E-Kernsuite.</p>",
 } as const;
 
+export const E2E_GASTTERMIN = {
+  title: "E2E Lehrgang mit Gastanmeldung",
+  location: "Schießstand Waren",
+  timeFrom: "10:00",
+  timeTo: "16:00",
+  description: "<p>Öffentlicher Lehrgang, zu dem sich Gäste selbst anmelden können.</p>",
+} as const;
+
+export const E2E_GAST = {
+  name: "Gerda Gast",
+  email: "gast@e2e-test.de",
+  phone: "0170 1234567",
+} as const;
+
 export const E2E_UMFRAGE = {
   title: "E2E Umfrage Vereinsausflug",
   description: "Wohin soll der nächste Vereinsausflug gehen?",

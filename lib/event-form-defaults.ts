@@ -18,4 +18,5 @@ export const EMPTY_EVENT_FORM: NewEvent = {
   cost: "",
   capacity: "",
   visibility: Visibility.PUBLIC,
+  guestRegistrationOpen: false,
 };

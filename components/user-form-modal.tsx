@@ -265,7 +265,7 @@ export function UserFormModal({
 
           <div>
             <label htmlFor="modal-adminNotes" className="form-label">
-              Administratoren-Notizen <span className="text-gray-400">(nur für Administratoren sichtbar)</span>
+              Administratoren-Notizen <span className="text-muted">(nur für Administratoren sichtbar)</span>
             </label>
             <textarea
               id="modal-adminNotes"

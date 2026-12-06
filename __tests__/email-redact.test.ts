@@ -1,4 +1,7 @@
 import {
+  ANONYMIZED_GUEST_EMAIL_PLACEHOLDER,
+  anonymizeEmailError,
+  maskEmailAddressesInText,
   redactSensitiveLinkTokens,
   extractSensitiveLinkTokens,
   restoreSensitiveLinkTokens,
@@ -24,6 +27,14 @@ describe("redactSensitiveLinkTokens", () => {
       "RSVP: https://example.com/anmeldung/rsvp-token, Abmelden: https://example.com/benachrichtigungen/abmelden/unsub-token";
     expect(redactSensitiveLinkTokens(input)).toBe(
       "RSVP: https://example.com/anmeldung/***REDACTED***, Abmelden: https://example.com/benachrichtigungen/abmelden/***REDACTED***"
+    );
+  });
+
+  it("redacts guest confirmation and withdrawal tokens", () => {
+    const input =
+      "Bestätigen: https://example.com/gastanmeldung/bestaetigen/conf1rm, Zurückziehen: https://example.com/gastanmeldung/zurueckziehen/w1thdraw";
+    expect(redactSensitiveLinkTokens(input)).toBe(
+      "Bestätigen: https://example.com/gastanmeldung/bestaetigen/***REDACTED***, Zurückziehen: https://example.com/gastanmeldung/zurueckziehen/***REDACTED***"
     );
   });
 
@@ -85,5 +96,26 @@ describe("Einmal-Token nicht im Klartext speichern", () => {
 
     expect(tokens).toEqual([]);
     expect(redacted[0]).toBe("Hallo, hier ist nichts Geheimes.");
+  });
+});
+
+describe("Gastanmeldungs-Anonymisierung", () => {
+  it("behält aus lastError nur den SMTP-Statuscode", () => {
+    expect(anonymizeEmailError("550 5.1.1 <erika@example.com>: user unknown")).toBe("SMTP-Statuscode 550");
+    expect(anonymizeEmailError("Connection timeout")).toBe(ANONYMIZED_GUEST_EMAIL_PLACEHOLDER);
+  });
+
+  it("verwendet einen Platzhalter ohne Komma (zählt als genau ein Empfänger)", () => {
+    expect(ANONYMIZED_GUEST_EMAIL_PLACEHOLDER).not.toContain(",");
+  });
+
+  it("maskiert E-Mail-Adressen in Fehlertexten und lässt den Rest stehen", () => {
+    expect(maskEmailAddressesInText("550 5.1.1 <erika@example.com>: Recipient address rejected")).toBe(
+      "550 5.1.1 <e***@example.com>: Recipient address rejected"
+    );
+    expect(maskEmailAddressesInText("Can't send mail - all recipients were rejected: erika@example.com, vorstand@verein.de")).toBe(
+      "Can't send mail - all recipients were rejected: e***@example.com, v***@verein.de"
+    );
+    expect(maskEmailAddressesInText("Connection timeout")).toBe("Connection timeout");
   });
 });

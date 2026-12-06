@@ -15,7 +15,8 @@
 ## Core pages
 
 - Startseite
-- Termine (list + detail)
+- Termine (list + detail; public Gastanmeldung form on `/termine/[id]` when „Gastanmeldungen geöffnet“; guest token pages `/gastanmeldung/bestaetigen/[token]` and `/gastanmeldung/zurueckziehen/[token]`)
+- Gastanmeldungen (admin review of guest sign-ups: `/admin/gastanmeldungen`, badge with open count; see ADR 0014)
 - Login
 - Profil (member profile management)
 - Adminbereich (user + event management)
@@ -39,11 +40,12 @@ Four roles, consistent with `CONTEXT.md` and `lib/permissions.ts`:
   - All ADMIN rights plus impersonation and editing of SITE_ADMINISTRATOR accounts
 - `ADMIN`:
   - Full admin-area write access: users, events, news, documents, polls (Umfragen), Ausschreibungen, Fremdtermine, Standorte, invitations
+  - Decides Gastanmeldungen (Zulassen/Ablehnen with Ablehnungsgrund, Löschen)
   - Can submit a Teilnahmeanmeldung (Ja/Nein/Vielleicht) and vote in Umfragen
   - Sees all Abwesenheiten (name, period, reason only); may create, edit, delete and reassign them for any user
   - Sees all Termine and Fremdtermine incl. *Verborgen* and Kollisionen in the Kalender
 - `AUDITOR` (read-only):
-  - Read access to the admin area (except outgoing emails and admin notifications), including Fremdtermine; no write operations
+  - Read access to the admin area (except outgoing emails and admin notifications), including Fremdtermine and Gastanmeldungen (incl. contact data and Ablehnungsgrund); no write operations
   - Sees all Termine and Fremdtermine incl. *Verborgen* (admin area and Kalender) and Kollisionen
   - Sees all Abwesenheiten (name, period, reason only); writes only own
   - Member-level functions (profile, Teilnahmeanmeldung, Umfrage vote, own Abwesenheiten) available
@@ -52,7 +54,7 @@ Four roles, consistent with `CONTEXT.md` and `lib/permissions.ts`:
   - Submit a Teilnahmeanmeldung (Ja/Nein/Vielleicht), vote in Umfragen, read Mitglieder-Dokumente
   - Manage own Abwesenheiten (sees only own)
   - Sees *Öffentlich* and *Nur für Mitglieder* Termine/Fremdtermine; anonymous visitors see only *Öffentlich*
-- No public registration; accounts are admin-provisioned (Einladung).
+- No public registration of accounts: Benutzerkonten exist only via Einladung. The Gastanmeldung zu Terminen is the one exception — a public form without account or login (ADR 0014).
 
 ## Termine und Teilnahmeanmeldung
 
@@ -65,6 +67,7 @@ Four roles, consistent with `CONTEXT.md` and `lib/permissions.ts`:
 - Eingeloggte Mitglieder müssen ihre eigene Teilnahmeanmeldung sehen und zurückziehen können.
 - Event fields: date, time from/to, location, short description.
 - Teilnahmeanmeldung je Termin: Ja/Nein/Vielleicht, genau eine Anmeldung pro Person (Admins eingeschlossen).
+- Gastanmeldung (ADR 0014, `GuestRegistration` with `source=SELF`): nur bei *Öffentlich*-Terminen mit Schalter „Gastanmeldungen geöffnet“ (`Event.guestRegistrationOpen`) und bis Terminbeginn; E-Mail-Bestätigung per Link, danach Zulassen/Ablehnen durch ADMIN. In die Belegung zählen nur zugelassene Gäste (und admin-erfasste Gäste mit Ja); Namen (als „Name (Gast)“) sehen nur ADMIN/SITE_ADMINISTRATOR/AUDITOR (`canAccessAdminArea`); Mitglieder erhalten nur die Zählwerte (Belegung) und ihre eigene Teilnahmeanmeldung. Löschfristen im Wartungs-Worker (`lib/guest-registration-retention.ts`), siehe Datenschutzerklärung.
 - No comments on Termine.
 - Map only on Termin detail page. Prefer OpenStreetMap (no Google Maps API key).
 

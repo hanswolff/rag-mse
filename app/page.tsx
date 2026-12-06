@@ -115,7 +115,7 @@ function CardCornerNote({ note }: { note: CardCornerNote | undefined }) {
   }
 
   return (
-    <div className="absolute top-0 right-0 z-10 max-w-[9rem] rounded-xl border border-brand-blue-200 bg-brand-blue-50/95 px-3 py-2 text-right text-sm text-brand-blue-900 shadow-sm">
+    <div className="shrink-0 max-w-[9rem] rounded-xl border border-brand-blue-200 bg-brand-blue-50/95 px-3 py-2 text-right text-sm text-brand-blue-900 shadow-sm">
       {note.value ? (
         <>
           <p className="font-semibold">{note.label}</p>
@@ -229,11 +229,13 @@ export default async function Home() {
             {visibleCards.map((card) => (
               <article key={card.href} className="card-feature group">
                 <Link href={card.href} className="block relative">
-                  <CardCornerNote note={cardCornerNotes[card.href]} />
-                  <div className="text-brand-red-600 mb-5">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 p-2.5 sm:p-3 rounded-xl bg-brand-red-50 group-hover:bg-brand-red-100 group-hover:scale-110 transition-all duration-300">
-                      {card.icon}
+                  <div className="flex items-start justify-between gap-4 mb-5">
+                    <div className="shrink-0 text-brand-red-600">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 p-2.5 sm:p-3 rounded-xl bg-brand-red-50 group-hover:bg-brand-red-100 group-hover:scale-110 transition-all duration-300">
+                        {card.icon}
+                      </div>
                     </div>
+                    <CardCornerNote note={cardCornerNotes[card.href]} />
                   </div>
                   <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 group-hover:text-brand-red-600 transition-colors">
                     {card.title}

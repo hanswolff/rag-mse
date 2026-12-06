@@ -46,5 +46,11 @@ entferneVerwaisteTempVerzeichnisse();
 const tempDir = mkdtempSync(path.join(tmpdir(), TMP_PREFIX));
 process.env.RAG_MSE_INTEGRATION_TMP_DIR = tempDir;
 process.env.DATABASE_URL = `file:${path.join(tempDir, "test.db")}`;
+// Dateiablagen ebenfalls ins Temp-Verzeichnis: Ohne gesetzte Variable fallen
+// lib/file-storage.ts und lib/email/dev-mode.ts auf <cwd>/data/... zurück —
+// im Projektverzeichnis ist das die Produktionsablage der Live-Seite.
+process.env.AUSSCHREIBUNGEN_DIR = path.join(tempDir, "ausschreibungen");
+process.env.DOCUMENTS_DIR = path.join(tempDir, "documents");
+process.env.EMAIL_DEV_LOG_DIR = path.join(tempDir, "emails");
 
 runMigrations(process.env.DATABASE_URL, { quiet: true });

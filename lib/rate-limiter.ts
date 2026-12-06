@@ -7,6 +7,10 @@ const FORGOT_PASSWORD_WINDOW_MS = 60 * 60 * 1000;
 const IP_MAX_ATTEMPTS = 25;
 const TOKEN_READ_IP_WINDOW_MS = 15 * 60 * 1000;
 const TOKEN_READ_IP_MAX_ATTEMPTS = 100;
+const GUEST_REGISTRATION_IP_WINDOW_MS = 15 * 60 * 1000;
+const GUEST_REGISTRATION_IP_MAX_ATTEMPTS = 10;
+const GUEST_REGISTRATION_EMAIL_WINDOW_MS = 60 * 60 * 1000;
+const GUEST_REGISTRATION_EMAIL_MAX_ATTEMPTS = 5;
 
 const LOGIN_ATTEMPT_THRESHOLDS = [
   { attempts: 6, blockDuration: 1 * 60 * 1000 },
@@ -46,6 +50,8 @@ const TOKEN_READ_IP_PREFIX = `${RATE_LIMIT_PREFIX}token-read-ip:`;
 const FORGOT_PASSWORD_PREFIX = `${RATE_LIMIT_PREFIX}forgot:`;
 const CONTACT_PREFIX = `${RATE_LIMIT_PREFIX}contact:`;
 const GEOCODE_PREFIX = `${RATE_LIMIT_PREFIX}geocode:`;
+const GUEST_REGISTRATION_IP_PREFIX = `${RATE_LIMIT_PREFIX}guest-ip:`;
+const GUEST_REGISTRATION_EMAIL_PREFIX = `${RATE_LIMIT_PREFIX}guest-email:`;
 const BLOCKED_UNTIL_PREFIX = `${RATE_LIMIT_PREFIX}blocked:`;
 
 async function deleteRateLimitEntry(key: string): Promise<void> {
@@ -254,6 +260,24 @@ export async function checkContactRateLimit(clientId: string, windowMs: number, 
 
 export async function checkGeocodeRateLimit(clientId: string, windowMs: number, maxAttempts: number): Promise<FixedWindowAttemptResult> {
   return checkFixedWindowRateLimit(GEOCODE_PREFIX, clientId, windowMs, maxAttempts);
+}
+
+export async function checkGuestRegistrationIpRateLimit(clientId: string): Promise<FixedWindowAttemptResult> {
+  return checkFixedWindowRateLimit(
+    GUEST_REGISTRATION_IP_PREFIX,
+    clientId,
+    GUEST_REGISTRATION_IP_WINDOW_MS,
+    GUEST_REGISTRATION_IP_MAX_ATTEMPTS
+  );
+}
+
+export async function checkGuestRegistrationEmailRateLimit(email: string): Promise<FixedWindowAttemptResult> {
+  return checkFixedWindowRateLimit(
+    GUEST_REGISTRATION_EMAIL_PREFIX,
+    email.toLowerCase(),
+    GUEST_REGISTRATION_EMAIL_WINDOW_MS,
+    GUEST_REGISTRATION_EMAIL_MAX_ATTEMPTS
+  );
 }
 
 export async function resetRateLimitForTesting(): Promise<void> {

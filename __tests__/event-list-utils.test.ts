@@ -90,7 +90,7 @@ describe("loadEventListPage", () => {
 
     const args = (prisma.event.findMany as jest.Mock).mock.calls[0][0];
     expect(args.select.votes).toEqual({ select: { vote: true } });
-    expect(args.select.guestRegistrations).toEqual({ select: { vote: true } });
+    expect(args.select.guestRegistrations).toEqual({ where: { status: "APPROVED" }, select: { vote: true } });
   });
 
   it("applies pagination and returns at least one page", async () => {

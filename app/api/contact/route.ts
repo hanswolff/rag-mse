@@ -8,6 +8,7 @@ import { sendTemplateEmail } from "@/lib/email-sender";
 import { logInfo, logWarn, logValidationFailure, logError } from "@/lib/logger";
 import { getClientIdentifier } from "@/lib/proxy-trust";
 import { checkContactRateLimit } from "@/lib/rate-limiter";
+import { getAdminEmailRecipients } from "@/lib/email/admin-recipients";
 
 const ROUTE = "/api/contact";
 
@@ -80,20 +81,14 @@ export const POST = withApiErrorHandling(async (request: NextRequest) => {
     );
   }
 
-  const recipients = adminEmails
-    .split(",")
-    .map(email => email.trim())
-    .filter(email => email.length > 0);
+  const recipients = getAdminEmailRecipients();
 
   if (recipients.length === 0) {
     logError('contact_failed', 'ADMIN_EMAILS contains no valid recipients', {
       route: ROUTE,
       method: "POST",
       status: 500,
-      configuredRecipientCount: adminEmails
-        .split(",")
-        .map((email) => email.trim())
-        .filter((email) => email.length > 0).length,
+      configuredRecipientCount: recipients.length,
     });
     return NextResponse.json(
       { error: "E-Mail-Konfiguration fehlerhaft. Bitte kontaktieren Sie den Administrator." },

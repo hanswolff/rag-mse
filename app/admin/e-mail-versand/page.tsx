@@ -8,6 +8,7 @@ import { EyeIcon } from "@/components/icons";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Permissions, UserWithRole } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/dates";
+import { isAnonymizedGuestEmail } from "@/lib/email/redact";
 import { usePaginatedAdminList } from "@/lib/use-paginated-admin-list";
 import { AdminListColumn, AdminListShell } from "@/components/admin-list-shell";
 
@@ -176,7 +177,7 @@ export default function AdminOutgoingEmailsPage() {
     }
 
     return items.map((item) => {
-      const canRetry = item.status === "FAILED";
+      const canRetry = item.status === "FAILED" && !isAnonymizedGuestEmail(item);
       return (
         <tr key={item.id} className="border-t border-gray-100">
           <td className="px-2 py-3">
@@ -239,7 +240,7 @@ export default function AdminOutgoingEmailsPage() {
     </div>
   ) : (
     items.map((item) => {
-      const canRetry = item.status === "FAILED";
+      const canRetry = item.status === "FAILED" && !isAnonymizedGuestEmail(item);
       return (
         <article key={item.id} className="border border-gray-200 rounded-md bg-white p-4 space-y-2">
           <div className="flex items-start justify-between gap-2">

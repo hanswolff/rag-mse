@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { VoteType } from "@prisma/client";
+import { GuestRegistrationSource, GuestRegistrationStatus, Prisma, VoteType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-utils";
 import { validateName } from "@/lib/user-validation";
@@ -9,10 +9,13 @@ import { validateCsrfHeaders } from "@/lib/csrf-validator";
 import { withApiErrorHandling } from "@/lib/api-error-handler";
 import { logInfo, logResourceNotFound, logValidationFailure } from "@/lib/logger";
 import { suppressCatchUpReminder } from "@/lib/reminders/event-reminder-worker";
+import { listEventGuestRegistrations } from "@/lib/guest-registration-review";
 
 const ROUTE = "/api/admin/events/[id]/registrations";
 
 type RegistrationType = "member" | "guest";
+
+const GUEST_SELECT = { id: true, name: true, vote: true } as const;
 
 type RegistrationRequest = {
   type?: RegistrationType;
@@ -46,13 +49,7 @@ export const GET = withApiErrorHandling(async (_request: NextRequest, ctx: Route
 
   const { id: eventId } = await ctx.params;
 
-  const eventExists = await ensureEventExists(eventId);
-  if (!eventExists) {
-    logResourceNotFound("event", eventId, ROUTE, "GET");
-    return NextResponse.json({ error: "Termin nicht gefunden" }, { status: 404 });
-  }
-
-  const [users, guests] = await Promise.all([
+  const [users, guestData] = await Promise.all([
     prisma.user.findMany({
       select: {
         id: true,
@@ -69,18 +66,13 @@ export const GET = withApiErrorHandling(async (_request: NextRequest, ctx: Route
         { email: "asc" },
       ],
     }),
-    prisma.guestRegistration.findMany({
-      where: { eventId },
-      select: {
-        id: true,
-        name: true,
-        vote: true,
-      },
-      orderBy: {
-        name: "asc",
-      },
-    }),
+    listEventGuestRegistrations(eventId),
   ]);
+
+  if (!guestData) {
+    logResourceNotFound("event", eventId, ROUTE, "GET");
+    return NextResponse.json({ error: "Termin nicht gefunden" }, { status: 404 });
+  }
 
   return NextResponse.json({
     members: users.map((user) => ({
@@ -88,7 +80,9 @@ export const GET = withApiErrorHandling(async (_request: NextRequest, ctx: Route
       name: user.name?.trim() || user.email,
       vote: user.votes[0]?.vote ?? null,
     })),
-    guests,
+    guests: guestData.guests,
+    pendingGuestCount: guestData.pendingGuestCount,
+    activeGuestCount: guestData.activeGuestCount,
   });
 }, { route: ROUTE, method: "GET" });
 
@@ -183,26 +177,25 @@ export const POST = withApiErrorHandling(async (request: NextRequest, ctx: Route
     return NextResponse.json({ error: nameValidation.error || "Ungültiger Name" }, { status: 400 });
   }
 
-  const savedGuest = await prisma.guestRegistration.upsert({
-    where: {
-      eventId_name: {
-        eventId,
-        name: guestName,
-      },
-    },
-    create: {
-      eventId,
-      name: guestName,
-      vote: body.vote as VoteType,
-    },
-    update: {
-      vote: body.vote as VoteType,
-    },
-    select: {
-      id: true,
-      name: true,
-      vote: true,
-    },
+  const vote = body.vote as VoteType;
+  const savedGuest = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const existing = await tx.guestRegistration.findFirst({
+      where: { eventId, name: guestName, source: GuestRegistrationSource.ADMIN },
+      select: { id: true },
+    });
+
+    return existing
+      ? tx.guestRegistration.update({ where: { id: existing.id }, data: { vote }, select: GUEST_SELECT })
+      : tx.guestRegistration.create({
+          data: {
+            eventId,
+            name: guestName,
+            vote,
+            source: GuestRegistrationSource.ADMIN,
+            status: GuestRegistrationStatus.APPROVED,
+          },
+          select: GUEST_SELECT,
+        });
   });
 
   logInfo("admin_guest_registration_saved", "Admin updated guest registration", {
@@ -272,6 +265,7 @@ export const DELETE = withApiErrorHandling(async (request: NextRequest, ctx: Rou
     where: {
       eventId,
       name: guestName,
+      source: GuestRegistrationSource.ADMIN,
     },
   });
 
@@ -279,7 +273,7 @@ export const DELETE = withApiErrorHandling(async (request: NextRequest, ctx: Rou
     logResourceNotFound("guest_registration", `${eventId}-${guestName}`, ROUTE, "DELETE", {
       type: "guest",
     });
-    return NextResponse.json({ error: "Gastanmeldung nicht gefunden" }, { status: 404 });
+    return NextResponse.json({ error: "Gast nicht gefunden" }, { status: 404 });
   }
 
   logInfo("admin_guest_registration_deleted", "Admin removed guest registration", {

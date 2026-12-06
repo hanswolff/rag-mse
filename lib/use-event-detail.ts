@@ -11,6 +11,7 @@ import { getEventDescriptionPreview } from "@/lib/event-description";
 export interface EventWithVotes extends Event {
   votes?: Vote[];
   voteCounts?: VoteCounts;
+  guestRegistration?: "open" | "closed" | null;
   currentUserVote?: {
     id: string;
     vote: VoteType;

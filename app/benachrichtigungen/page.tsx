@@ -114,7 +114,7 @@ export default function NotificationsPage() {
             <div>
               <label
                 htmlFor="eventReminderDaysBefore"
-                className={`form-label ${settings.eventReminderEnabled ? "text-black" : "text-gray-400"}`}
+                className={`form-label ${settings.eventReminderEnabled ? "text-black" : "text-muted"}`}
               >
                 Erinnerung senden
               </label>
@@ -140,7 +140,7 @@ export default function NotificationsPage() {
                     </option>
                   ))}
                 </select>
-                <span className={settings.eventReminderEnabled ? "text-black" : "text-gray-400"}>
+                <span className={settings.eventReminderEnabled ? "text-black" : "text-muted"}>
                   Tag(e) vor dem Termin
                 </span>
               </div>
